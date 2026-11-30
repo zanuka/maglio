@@ -27,18 +27,22 @@ Git and `.maglio/` can centralize team factory knowledge without locking you int
 
 Maglio is a **factory of factories**.
 
-It is a CLI that turns a declarative factory blueprint into the concrete files your agents already understand:
+It owns one thing: scaffolding and validating local, version-controlled agentic software factories from a declarative blueprint (`.maglio/factory.yaml`).
+It turns that blueprint into the concrete files your coding agents already understand:
 
-- Skills and slash commands
+- Skills and slash commands for Cursor, Claude Code, and other harnesses
 - `AGENTS.md` and project rules
-- Stage harnesses with conditional routing (triage -> spec -> plan -> tasks -> tests -> handoff -> loop -> review -> explain)
-- Circuit breakers, human judgment gates, and stop conditions
+- Stage harnesses with typed contracts and conditional routing (triage -> spec -> plan -> tasks -> tests -> handoff -> loop -> review -> explain)
+- Circuit breakers, human judgment gates, and stop conditions that fail closed when autonomy limits are unclear
 - Work orders that separate high-capability planning from lower-cost execution
-- Merge risk assessments, owner’s manuals, and evidence packages so you know what to trust and still understand what was built
+- Fresh-agent review stages, pre-PR merge risk assessments, owner's manuals, and evidence packages so you know what to trust and still understand what was built
 
-Maglio does not run your factory for you. It gives you the tools to stand one up that fits *your* repo, *your* standards, and *your* tolerance for autonomy.
+Maglio does not run your factory for you, own your execution loop, or lock you into a hosted runtime.
+It gives you an idempotent, `--dry-run`-capable CLI to stand up a human-reviewable production line that fits *your* repo, *your* standards, and *your* tolerance for autonomy - without silently overwriting your edits.
 
-It is designed to sit next to [Nocciolo](https://github.com/) — the company-brain / knowledge layer. Nocciolo supplies durable context; Maglio shapes that context into a production system.
+See [STRATEGY.md](./STRATEGY.md) for the full vision, scope boundaries, and accept/resist criteria.
+
+It is designed to sit next to [Orto](https://github.com/zanuka/orto) (formerly Nocciolo) - the durable project knowledge layer. Orto supplies durable context; Maglio shapes that context into a production system without becoming a second memory backend.
 
 ## How Maglio Helps Developers
 
@@ -91,6 +95,44 @@ docs/
 
 The concrete skill names and stage set are configurable. Maglio’s job is to make the *structure* repeatable and reviewable.
 
+## Architecture & Flow
+
+Maglio separates **scaffolding the factory** (what the CLI owns) from **running the production line** (what your local coding agents execute).
+
+```mermaid
+flowchart TD
+    subgraph Blueprint["1. Declarative Blueprint (Version-Controlled)"]
+        YAML[".maglio/factory.yaml<br/>profiles, stages, model roles, stop conditions"]
+        REC["Recipes<br/>shareable stage sets + defaults"]
+        KB["Nocciolo / Orto (optional)<br/>durable project knowledge"]
+    end
+
+    subgraph CLI["2. Maglio CLI (Local, Idempotent, --dry-run)"]
+        SC["maglio init / scaffold / doctor / graph"]
+    end
+
+    subgraph Artifacts["3. Generated Repo Artifacts"]
+        ART["AGENTS.md · skills/ · .maglio/stages/ · safety rails"]
+    end
+
+    subgraph Factory["4. Local Production Line (Run by Your Coding Agents)"]
+        TR["triage"] -->|ambiguous| SP["spec<br/>Human Judgment Gate"]
+        TR -->|clear| PL["plan<br/>Planning Model"]
+        SP --> PL
+        PL --> TT["tasks & tests"]
+        TT --> HO["handoff<br/>Work Order"]
+        HO --> LP["loop<br/>Execution Model + Circuit Breakers"]
+        LP --> RV["review<br/>Fresh Independent Agent"]
+        RV --> EX["merge risk & explain<br/>Owner's Manual + Evidence Package"]
+    end
+
+    YAML --> SC
+    REC --> SC
+    SC --> ART
+    ART -.->|configures| Factory
+    KB -.->|supplies context| PL
+```
+
 ## Core Principles
 
 - **Local control** — no forced cloud runtime; the factory lives in your repo and your tools
@@ -104,16 +146,49 @@ The concrete skill names and stage set are configurable. Maglio’s job is to ma
 
 Maglio is in the earliest public stage. We are building in the open.
 
-See [ROADMAP.md](./ROADMAP.md) for the phased plan.
+See [STRATEGY.md](./STRATEGY.md) for the project vision and [ROADMAP.md](./ROADMAP.md) for the phased plan.
 
-## Relationship to Nocciolo
+## Ecosystem
 
-| Layer        | Project   | Role                                      |
-|--------------|-----------|-------------------------------------------|
-| Knowledge    | Nocciolo  | Durable company brain / memory config    |
-| Production   | Maglio    | Factory scaffold and assembly-line config |
+Maglio is part of a family of local-first, CLI-first tools for AI-assisted engineering. Each project owns one clear boundary and can be used independently or together:
 
-Use them together or independently. Maglio assumes good project knowledge exists; Nocciolo helps make that knowledge agent-usable.
+| Layer | Project | Role |
+|-------|---------|------|
+| **Knowledge** | [Orto](https://github.com/zanuka/orto) | Turns durable project docs, ADRs, and decisions into Hindsight memory banks that agents can trust |
+| **Instruments** | [Strumentario](https://github.com/zanuka/strumentario) | One-schema MCP toolkit providing shared, concurrency-safe tools, resources, widgets, and evals for agents and humans |
+| **Production** | **Maglio** | Scaffolds and validates declarative factory blueprints, stages, skills, stop conditions, and comprehension artifacts |
+| **Orchestration** | [Cantiere](https://github.com/zanuka/cantiere) | Dispatches and supervises parallel coding agent crews in isolated git worktrees from durable state |
+
+How they fit together:
+
+- **Orto is what agents remember.** Durable decisions and architecture live in curated memory banks instead of being rediscovered every session.
+- **Strumentario is what agents call.** Shared MCP tools and resources give agents and humans a coherent, measurable instrument surface.
+- **Maglio defines the production line.** A declarative blueprint turns project standards, stages, and safety rails into local skills and contracts.
+- **Cantiere runs the crews.** When you scale past a single session, Cantiere dispatches Maglio-defined work across isolated worktrees and supervises it through explicit gates.
+
+```mermaid
+flowchart LR
+    subgraph Repo["Your Local Repository"]
+        DOCS["Durable Docs & ADRs"]
+        BP[".maglio/factory.yaml<br/>+ Recipes"]
+        CODE["Codebase & Tests"]
+    end
+
+    ORTO["Orto<br/>(Knowledge)<br/>Curates Hindsight memory banks"]
+    STRUM["Strumentario<br/>(Instruments)<br/>Shared MCP tools, resources & evals"]
+    MAGLIO["Maglio<br/>(Production)<br/>Scaffolds skills, stages & safety rails"]
+    CANTIERE["Cantiere<br/>(Orchestration)<br/>Dispatches & supervises agent crews"]
+    AGENTS["Coding Agents<br/>(Cursor, Claude Code, Codex, ...)"]
+
+    DOCS --> ORTO
+    BP --> MAGLIO
+    MAGLIO -->|emits AGENTS.md, skills, stages| AGENTS
+    ORTO -->|recalled context| AGENTS
+    STRUM -->|MCP tools & resources| AGENTS
+    MAGLIO -.->|defines stages & gates| CANTIERE
+    CANTIERE -->|dispatches in isolated worktrees| AGENTS
+    AGENTS -->|verified PRs & evidence| CODE
+```
 
 ## Contributing
 
