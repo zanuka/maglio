@@ -42,7 +42,7 @@ It gives you an idempotent, `--dry-run`-capable CLI to stand up a human-reviewab
 
 See [STRATEGY.md](./STRATEGY.md) for the full vision, scope boundaries, and accept/resist criteria.
 
-It is designed to sit next to [Nocciolo](https://github.com/) (Orto) - the company-brain / knowledge layer. Nocciolo supplies durable context; Maglio shapes that context into a production system without becoming a second memory backend.
+It is designed to sit next to [Orto](https://github.com/zanuka/orto) (formerly Nocciolo) - the durable project knowledge layer. Orto supplies durable context; Maglio shapes that context into a production system without becoming a second memory backend.
 
 ## How Maglio Helps Developers
 
@@ -148,14 +148,47 @@ Maglio is in the earliest public stage. We are building in the open.
 
 See [STRATEGY.md](./STRATEGY.md) for the project vision and [ROADMAP.md](./ROADMAP.md) for the phased plan.
 
-## Relationship to Nocciolo
+## Ecosystem
 
-| Layer        | Project   | Role                                      |
-|--------------|-----------|-------------------------------------------|
-| Knowledge    | Nocciolo  | Durable company brain / memory config    |
-| Production   | Maglio    | Factory scaffold and assembly-line config |
+Maglio is part of a family of local-first, CLI-first tools for AI-assisted engineering. Each project owns one clear boundary and can be used independently or together:
 
-Use them together or independently. Maglio assumes good project knowledge exists; Nocciolo helps make that knowledge agent-usable.
+| Layer | Project | Role |
+|-------|---------|------|
+| **Knowledge** | [Orto](https://github.com/zanuka/orto) | Turns durable project docs, ADRs, and decisions into Hindsight memory banks that agents can trust |
+| **Instruments** | [Strumentario](https://github.com/zanuka/strumentario) | One-schema MCP toolkit providing shared, concurrency-safe tools, resources, widgets, and evals for agents and humans |
+| **Production** | **Maglio** | Scaffolds and validates declarative factory blueprints, stages, skills, stop conditions, and comprehension artifacts |
+| **Orchestration** | [Cantiere](https://github.com/zanuka/cantiere) | Dispatches and supervises parallel coding agent crews in isolated git worktrees from durable state |
+
+How they fit together:
+
+- **Orto is what agents remember.** Durable decisions and architecture live in curated memory banks instead of being rediscovered every session.
+- **Strumentario is what agents call.** Shared MCP tools and resources give agents and humans a coherent, measurable instrument surface.
+- **Maglio defines the production line.** A declarative blueprint turns project standards, stages, and safety rails into local skills and contracts.
+- **Cantiere runs the crews.** When you scale past a single session, Cantiere dispatches Maglio-defined work across isolated worktrees and supervises it through explicit gates.
+
+```mermaid
+flowchart LR
+    subgraph Repo["Your Local Repository"]
+        DOCS["Durable Docs & ADRs"]
+        BP[".maglio/factory.yaml<br/>+ Recipes"]
+        CODE["Codebase & Tests"]
+    end
+
+    ORTO["Orto<br/>(Knowledge)<br/>Curates Hindsight memory banks"]
+    STRUM["Strumentario<br/>(Instruments)<br/>Shared MCP tools, resources & evals"]
+    MAGLIO["Maglio<br/>(Production)<br/>Scaffolds skills, stages & safety rails"]
+    CANTIERE["Cantiere<br/>(Orchestration)<br/>Dispatches & supervises agent crews"]
+    AGENTS["Coding Agents<br/>(Cursor, Claude Code, Codex, ...)"]
+
+    DOCS --> ORTO
+    BP --> MAGLIO
+    MAGLIO -->|emits AGENTS.md, skills, stages| AGENTS
+    ORTO -->|recalled context| AGENTS
+    STRUM -->|MCP tools & resources| AGENTS
+    MAGLIO -.->|defines stages & gates| CANTIERE
+    CANTIERE -->|dispatches in isolated worktrees| AGENTS
+    AGENTS -->|verified PRs & evidence| CODE
+```
 
 ## Contributing
 
