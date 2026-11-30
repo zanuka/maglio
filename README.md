@@ -27,18 +27,22 @@ Git and `.maglio/` can centralize team factory knowledge without locking you int
 
 Maglio is a **factory of factories**.
 
-It is a CLI that turns a declarative factory blueprint into the concrete files your agents already understand:
+It owns one thing: scaffolding and validating local, version-controlled agentic software factories from a declarative blueprint (`.maglio/factory.yaml`).
+It turns that blueprint into the concrete files your coding agents already understand:
 
-- Skills and slash commands
+- Skills and slash commands for Cursor, Claude Code, and other harnesses
 - `AGENTS.md` and project rules
-- Stage harnesses with conditional routing (triage -> spec -> plan -> tasks -> tests -> handoff -> loop -> review -> explain)
-- Circuit breakers, human judgment gates, and stop conditions
+- Stage harnesses with typed contracts and conditional routing (triage -> spec -> plan -> tasks -> tests -> handoff -> loop -> review -> explain)
+- Circuit breakers, human judgment gates, and stop conditions that fail closed when autonomy limits are unclear
 - Work orders that separate high-capability planning from lower-cost execution
-- Merge risk assessments, owner’s manuals, and evidence packages so you know what to trust and still understand what was built
+- Fresh-agent review stages, pre-PR merge risk assessments, owner's manuals, and evidence packages so you know what to trust and still understand what was built
 
-Maglio does not run your factory for you. It gives you the tools to stand one up that fits *your* repo, *your* standards, and *your* tolerance for autonomy.
+Maglio does not run your factory for you, own your execution loop, or lock you into a hosted runtime.
+It gives you an idempotent, `--dry-run`-capable CLI to stand up a human-reviewable production line that fits *your* repo, *your* standards, and *your* tolerance for autonomy - without silently overwriting your edits.
 
-It is designed to sit next to [Nocciolo](https://github.com/) — the company-brain / knowledge layer. Nocciolo supplies durable context; Maglio shapes that context into a production system.
+See [STRATEGY.md](./STRATEGY.md) for the full vision, scope boundaries, and accept/resist criteria.
+
+It is designed to sit next to [Nocciolo](https://github.com/) (Orto) - the company-brain / knowledge layer. Nocciolo supplies durable context; Maglio shapes that context into a production system without becoming a second memory backend.
 
 ## How Maglio Helps Developers
 
@@ -104,7 +108,7 @@ The concrete skill names and stage set are configurable. Maglio’s job is to ma
 
 Maglio is in the earliest public stage. We are building in the open.
 
-See [ROADMAP.md](./ROADMAP.md) for the phased plan.
+See [STRATEGY.md](./STRATEGY.md) for the project vision and [ROADMAP.md](./ROADMAP.md) for the phased plan.
 
 ## Relationship to Nocciolo
 
