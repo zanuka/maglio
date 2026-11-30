@@ -95,6 +95,44 @@ docs/
 
 The concrete skill names and stage set are configurable. Maglio’s job is to make the *structure* repeatable and reviewable.
 
+## Architecture & Flow
+
+Maglio separates **scaffolding the factory** (what the CLI owns) from **running the production line** (what your local coding agents execute).
+
+```mermaid
+flowchart TD
+    subgraph Blueprint["1. Declarative Blueprint (Version-Controlled)"]
+        YAML[".maglio/factory.yaml<br/>profiles, stages, model roles, stop conditions"]
+        REC["Recipes<br/>shareable stage sets + defaults"]
+        KB["Nocciolo / Orto (optional)<br/>durable project knowledge"]
+    end
+
+    subgraph CLI["2. Maglio CLI (Local, Idempotent, --dry-run)"]
+        SC["maglio init / scaffold / doctor / graph"]
+    end
+
+    subgraph Artifacts["3. Generated Repo Artifacts"]
+        ART["AGENTS.md · skills/ · .maglio/stages/ · safety rails"]
+    end
+
+    subgraph Factory["4. Local Production Line (Run by Your Coding Agents)"]
+        TR["triage"] -->|ambiguous| SP["spec<br/>Human Judgment Gate"]
+        TR -->|clear| PL["plan<br/>Planning Model"]
+        SP --> PL
+        PL --> TT["tasks & tests"]
+        TT --> HO["handoff<br/>Work Order"]
+        HO --> LP["loop<br/>Execution Model + Circuit Breakers"]
+        LP --> RV["review<br/>Fresh Independent Agent"]
+        RV --> EX["merge risk & explain<br/>Owner's Manual + Evidence Package"]
+    end
+
+    YAML --> SC
+    REC --> SC
+    SC --> ART
+    ART -.->|configures| Factory
+    KB -.->|supplies context| PL
+```
+
 ## Core Principles
 
 - **Local control** — no forced cloud runtime; the factory lives in your repo and your tools
