@@ -11,7 +11,7 @@ High-level phased plan. This is a living document — priorities will shift base
 - [x] SECURITY.md
 - [x] AGENTS.md — primary agent contract and project identity
 - [x] Cursor rules (`.cursor/rules/`) for Maglio core, factory scaffold, and CLI/TypeScript
-- [ ] Basic TypeScript CLI skeleton
+- [x] Basic TypeScript CLI skeleton
 - [ ] GitHub issue templates and project board for public development
 
 **Goal:** Clean starting point that makes the “factory of factories” vision obvious and invites early feedback.
