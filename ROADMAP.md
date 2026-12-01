@@ -30,10 +30,10 @@ High-level phased plan. This is a living document — priorities will shift base
 ## Phase 2 — Scaffold: Skills, Stages, and AGENTS.md
 
 - [x] Stage emitters for the core line: triage -> spec (human judgment gate) -> plan -> tasks/tests -> handoff -> loop -> review -> explain
-- [ ] Skill / slash-command generation compatible with common agent harnesses (Cursor, Claude Code, and similar)
-- [ ] `AGENTS.md` generation or safe merge that describes the factory contract
-- [ ] Circuit-breaker and stop-condition templates
-- [ ] Light vs overnight profile support in the same blueprint
+- [x] Skill / slash-command generation compatible with common agent harnesses (Cursor, Claude Code, and similar)
+- [x] `AGENTS.md` generation or safe merge that describes the factory contract
+- [x] Circuit-breaker and stop-condition templates
+- [x] Light vs overnight profile support in the same blueprint
 
 **Goal:** `maglio scaffold` produces a usable, local factory that an existing coding agent can already run against.
 

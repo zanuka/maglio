@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { formatDoctorResult, runDoctor } from "../commands/doctor.js";
 import { parseGraphFormat, runGraph } from "../commands/graph.js";
 import { runInit } from "../commands/init.js";
+import { runScaffold } from "../commands/scaffold.js";
 import { formatError } from "../core/errors.js";
 
 interface PackageMetadata {
@@ -99,6 +100,30 @@ export function createProgram(options?: Pick<RunCliOptions, "cwd" | "stdout" | "
       const format = parseGraphFormat(cmdOptions.format);
       const result = runGraph({ cwd: cmdOptions.cwd, format });
       writeOut(`${result.output}\n`);
+    });
+
+  program
+    .command("scaffold")
+    .description("Emit multi-harness skills, stage prompts, and safely merge AGENTS.md from .maglio/factory.yaml")
+    .option("-p, --profile <profile>", "Active blueprint profile (for example light or overnight)")
+    .option("--dry-run", "Preview planned workspace changes without writing files")
+    .option("--cwd <dir>", "Target project directory", defaultCwd)
+    .action((cmdOptions: { profile?: string; dryRun?: boolean; cwd: string }) => {
+      const globalOpts = program.opts<CliGlobalOptions>();
+      const dryRun = Boolean(cmdOptions.dryRun ?? globalOpts.dryRun);
+      const result = runScaffold({
+        cwd: cmdOptions.cwd,
+        ...(cmdOptions.profile !== undefined ? { profile: cmdOptions.profile } : {}),
+        dryRun
+      });
+
+      if (result.dryRun) {
+        writeOut(`${result.formattedPlan}\n`);
+      } else {
+        writeOut(
+          `Scaffolded factory (profile: ${result.profileName}): ${result.created} created, ${result.updated} updated, ${result.skipped} skipped.\n`
+        );
+      }
     });
 
   return program;
