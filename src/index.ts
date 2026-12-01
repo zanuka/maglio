@@ -29,6 +29,22 @@ export {
   type InitResult
 } from "./commands/init.js";
 export {
+  runScaffold,
+  type ScaffoldOptions,
+  type ScaffoldResult
+} from "./commands/scaffold.js";
+export {
+  MAGLIO_SECTION_END,
+  MAGLIO_SECTION_START,
+  mergeAgentsMd,
+  renderAgentsFactorySection
+} from "./scaffold/agents-md.js";
+export {
+  emitSkillsForBlueprint,
+  type EmittedSkillFile,
+  type HarnessTarget
+} from "./scaffold/skills.js";
+export {
   createDryRunRecorder,
   formatDryRunPlan,
   type DryRunAction,
