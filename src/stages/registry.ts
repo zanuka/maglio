@@ -3,6 +3,7 @@ import { emitExplainStage } from "./explain.js";
 import { emitGenericStage } from "./generic.js";
 import { emitHandoffStage } from "./handoff.js";
 import { emitLoopStage } from "./loop.js";
+import { emitMergeRiskStage } from "./merge-risk.js";
 import { emitPlanStage } from "./plan.js";
 import { emitReviewStage } from "./review.js";
 import { emitSpecStage } from "./spec.js";
@@ -20,6 +21,7 @@ export const CORE_STAGE_EMITTERS: Readonly<Record<string, StageEmitter>> = {
   loop: emitLoopStage,
   verify: emitVerifyStage,
   review: emitReviewStage,
+  "merge-risk": emitMergeRiskStage,
   explain: emitExplainStage
 };
 
