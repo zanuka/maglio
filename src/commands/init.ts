@@ -140,6 +140,24 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
         humanGate: false,
         inputs: [{ name: "work-order", required: true }],
         outputs: [{ name: "verified-diff", required: true }],
+        to: "verify"
+      },
+      {
+        id: "verify",
+        prompt: ".maglio/stages/verify.md",
+        worker: "builder",
+        humanGate: false,
+        inputs: [
+          { name: "work-order", required: true },
+          { name: "verified-diff", required: true }
+        ],
+        outputs: [
+          {
+            name: "verification-proof",
+            path: ".maglio/artifacts/verification-proof.md",
+            required: true
+          }
+        ],
         to: "review"
       },
       {
@@ -149,7 +167,8 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
         humanGate: false,
         inputs: [
           { name: "work-order", required: true },
-          { name: "verified-diff", required: true }
+          { name: "verified-diff", required: true },
+          { name: "verification-proof", path: ".maglio/artifacts/verification-proof.md", required: true }
         ],
         outputs: [{ name: "review-report", required: true }],
         to: "explain"
@@ -159,7 +178,10 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
         prompt: ".maglio/stages/explain.md",
         worker: "foreman",
         humanGate: false,
-        inputs: [{ name: "review-report", required: true }],
+        inputs: [
+          { name: "review-report", required: true },
+          { name: "verification-proof", path: ".maglio/artifacts/verification-proof.md", required: true }
+        ],
         outputs: [{ name: "evidence-package", required: true }],
         to: "end"
       }

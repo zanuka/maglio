@@ -39,6 +39,7 @@ export {
   mergeAgentsMd,
   renderAgentsFactorySection
 } from "./scaffold/agents-md.js";
+export { GOTCHAS_FILE_PATH, renderGotchasTemplate } from "./scaffold/gotchas.js";
 export {
   emitSkillsForBlueprint,
   type EmittedSkillFile,
@@ -107,6 +108,7 @@ export { emitReviewStage } from "./stages/review.js";
 export { emitSpecStage } from "./stages/spec.js";
 export { emitTestsStage } from "./stages/tests.js";
 export { emitTriageStage } from "./stages/triage.js";
+export { emitVerifyStage } from "./stages/verify.js";
 export {
   renderStageMarkdown,
   type EmittedStageFile,

@@ -4,6 +4,7 @@ import { createDryRunRecorder, type DryRunPlan } from "../core/dry-run.js";
 import { MaglioError } from "../core/errors.js";
 import { findProjectRoot } from "../core/project.js";
 import { mergeAgentsMd, renderAgentsFactorySection } from "../scaffold/agents-md.js";
+import { GOTCHAS_FILE_PATH, renderGotchasTemplate } from "../scaffold/gotchas.js";
 import { emitSkillsForBlueprint, type HarnessTarget } from "../scaffold/skills.js";
 import { parseFactoryYaml } from "../schema/parse.js";
 import { emitAllStagePrompts } from "../stages/registry.js";
@@ -63,7 +64,7 @@ export function runScaffold(options: ScaffoldOptions): ScaffoldResult {
     });
   }
 
-  const targets: Array<{ relPath: string; content: string; reason: string }> = [];
+  const targets: Array<{ relPath: string; content: string; reason: string; createOnly?: boolean }> = [];
 
   for (const stageFile of emitAllStagePrompts(blueprint, profileName)) {
     targets.push({
@@ -80,6 +81,13 @@ export function runScaffold(options: ScaffoldOptions): ScaffoldResult {
       reason: `${skillFile.harness} skill`
     });
   }
+
+  targets.push({
+    relPath: GOTCHAS_FILE_PATH,
+    content: renderGotchasTemplate(blueprint.name),
+    reason: "verification gotchas log",
+    createOnly: true
+  });
 
   const agentsRelPath = "AGENTS.md";
   const agentsAbsPath = path.join(rootDir, agentsRelPath);
@@ -108,6 +116,20 @@ export function runScaffold(options: ScaffoldOptions): ScaffoldResult {
         content: target.content,
         operation: "create",
         reason: target.reason
+      });
+    } else if (target.createOnly) {
+      skipped += 1;
+      recorder.record({
+        operation: "skip",
+        target: target.relPath,
+        reason: "preserving existing gotchas"
+      });
+      plannedWrites.push({
+        relPath: target.relPath,
+        absPath,
+        content: target.content,
+        operation: "skip",
+        reason: "preserving existing gotchas"
       });
     } else {
       const current = readFileSync(absPath, "utf8");
