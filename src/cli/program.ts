@@ -1,5 +1,7 @@
 import { Command, CommanderError } from "commander";
 import { createRequire } from "node:module";
+import { formatDoctorResult, runDoctor } from "../commands/doctor.js";
+import { runInit } from "../commands/init.js";
 import { formatError } from "../core/errors.js";
 
 interface PackageMetadata {
@@ -13,6 +15,7 @@ export interface CliGlobalOptions {
 
 export interface RunCliOptions {
   argv?: readonly string[];
+  cwd?: string;
   stdout?: (chunk: string) => void;
   stderr?: (chunk: string) => void;
 }
@@ -22,7 +25,19 @@ const pkg = require("../../package.json") as PackageMetadata;
 
 export const CLI_VERSION = pkg.version;
 
-export function createProgram(options?: Pick<RunCliOptions, "stdout" | "stderr">): Command {
+export function createProgram(options?: Pick<RunCliOptions, "cwd" | "stdout" | "stderr">): Command {
+  const defaultCwd = options?.cwd ?? process.cwd();
+  const writeOut =
+    options?.stdout ??
+    ((str: string) => {
+      process.stdout.write(str);
+    });
+  const writeErr =
+    options?.stderr ??
+    ((str: string) => {
+      process.stderr.write(str);
+    });
+
   const program = new Command();
 
   program
@@ -33,33 +48,57 @@ export function createProgram(options?: Pick<RunCliOptions, "stdout" | "stderr">
     .showHelpAfterError("Run `maglio --help` for usage.")
     .exitOverride();
 
-  if (options?.stdout !== undefined || options?.stderr !== undefined) {
-    program.configureOutput({
-      writeOut: (str: string) => {
-        if (options.stdout !== undefined) {
-          options.stdout(str);
-        } else {
-          process.stdout.write(str);
-        }
-      },
-      writeErr: (str: string) => {
-        if (options.stderr !== undefined) {
-          options.stderr(str);
-        } else {
-          process.stderr.write(str);
-        }
+  program.configureOutput({
+    writeOut,
+    writeErr
+  });
+
+  program
+    .command("init")
+    .description("Detect project root and scaffold a starter .maglio/factory.yaml blueprint")
+    .option("--dry-run", "Preview planned workspace changes without writing files")
+    .option("--force", "Overwrite existing .maglio/factory.yaml and starter stage prompts", false)
+    .option("--cwd <dir>", "Target project directory", defaultCwd)
+    .action((cmdOptions: { dryRun?: boolean; force?: boolean; cwd: string }) => {
+      const globalOpts = program.opts<CliGlobalOptions>();
+      const dryRun = Boolean(cmdOptions.dryRun ?? globalOpts.dryRun);
+      const result = runInit({
+        cwd: cmdOptions.cwd,
+        dryRun,
+        force: Boolean(cmdOptions.force)
+      });
+
+      if (result.dryRun) {
+        writeOut(`${result.formattedPlan}\n`);
+      } else {
+        writeOut(`Initialized Maglio factory at ${result.blueprintPath}\n`);
+        writeOut(`Detected project: ${result.project.name} (${result.project.stack})\n`);
+        writeOut("Next step: Review .maglio/factory.yaml and run `maglio doctor`.\n");
       }
     });
-  }
+
+  program
+    .command("doctor")
+    .description("Validate .maglio/factory.yaml, stage prompts, stop conditions, and review gates")
+    .option("--cwd <dir>", "Target project directory", defaultCwd)
+    .action((cmdOptions: { cwd: string }) => {
+      const result = runDoctor({ cwd: cmdOptions.cwd });
+      writeOut(`${formatDoctorResult(result)}\n`);
+      if (!result.ok) {
+        throw new CommanderError(1, "maglio.doctor.failed", "Factory doctor found issues.");
+      }
+    });
 
   return program;
 }
 
 export async function runCli(options: RunCliOptions = {}): Promise<number> {
   const argv = options.argv ?? process.argv.slice(2);
-  const stderr = options.stderr ?? ((chunk: string) => {
-    process.stderr.write(chunk);
-  });
+  const stderr =
+    options.stderr ??
+    ((chunk: string) => {
+      process.stderr.write(chunk);
+    });
 
   const program = createProgram(options);
 

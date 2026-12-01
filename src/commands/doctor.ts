@@ -1,0 +1,189 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { isMaglioError } from "../core/errors.js";
+import { findProjectRoot } from "../core/project.js";
+import type { FactoryBlueprint } from "../schema/factory-schema.js";
+import { parseFactoryYaml } from "../schema/parse.js";
+
+export type DoctorCheckStatus = "pass" | "fail";
+
+export interface DoctorCheck {
+  id: string;
+  status: DoctorCheckStatus;
+  message: string;
+  details?: readonly string[];
+  nextAction?: string;
+}
+
+export interface DoctorOptions {
+  cwd: string;
+}
+
+export interface DoctorResult {
+  ok: boolean;
+  rootDir: string;
+  blueprintPath: string;
+  checks: readonly DoctorCheck[];
+}
+
+export function runDoctor(options: DoctorOptions): DoctorResult {
+  const rootDir = findProjectRoot(options.cwd);
+  const blueprintPath = path.join(rootDir, ".maglio", "factory.yaml");
+  const checks: DoctorCheck[] = [];
+
+  if (!existsSync(blueprintPath)) {
+    checks.push({
+      id: "blueprint-exists",
+      status: "fail",
+      message: "Missing .maglio/factory.yaml",
+      nextAction: "Run `maglio init` to create a starter factory blueprint."
+    });
+
+    return {
+      ok: false,
+      rootDir,
+      blueprintPath,
+      checks
+    };
+  }
+
+  checks.push({
+    id: "blueprint-exists",
+    status: "pass",
+    message: "Found .maglio/factory.yaml"
+  });
+
+  let blueprint: FactoryBlueprint;
+  try {
+    const raw = readFileSync(blueprintPath, "utf8");
+    blueprint = parseFactoryYaml(raw);
+    checks.push({
+      id: "schema-valid",
+      status: "pass",
+      message: `Blueprint '${blueprint.name}' matches factory schema v${blueprint.version}`
+    });
+  } catch (error: unknown) {
+    if (isMaglioError(error)) {
+      checks.push({
+        id: "schema-valid",
+        status: "fail",
+        message: error.message,
+        details: error.details,
+        nextAction: error.nextAction ?? "Fix .maglio/factory.yaml and re-run `maglio doctor`."
+      });
+    } else {
+      checks.push({
+        id: "schema-valid",
+        status: "fail",
+        message: error instanceof Error ? error.message : String(error),
+        nextAction: "Fix .maglio/factory.yaml and re-run `maglio doctor`."
+      });
+    }
+
+    return {
+      ok: false,
+      rootDir,
+      blueprintPath,
+      checks
+    };
+  }
+
+  const missingPrompts: string[] = [];
+  for (const stage of blueprint.stages) {
+    const promptAbsPath = path.join(rootDir, stage.prompt);
+    if (!existsSync(promptAbsPath)) {
+      missingPrompts.push(`${stage.id}: ${stage.prompt}`);
+    }
+  }
+
+  if (missingPrompts.length > 0) {
+    checks.push({
+      id: "stage-prompts",
+      status: "fail",
+      message: "One or more stage prompt files are missing.",
+      details: missingPrompts,
+      nextAction: "Create the missing stage prompt files or run `maglio init --force` to regenerate starter prompts."
+    });
+  } else {
+    checks.push({
+      id: "stage-prompts",
+      status: "pass",
+      message: `All ${blueprint.stages.length} stage prompt files exist`
+    });
+  }
+
+  const unsafeStopConfigs: string[] = [];
+  if (!blueprint.stopConditions.failClosed) {
+    unsafeStopConfigs.push("stopConditions.failClosed is false");
+  }
+  for (const [profileName, profile] of Object.entries(blueprint.profiles)) {
+    if (!profile.stopConditions.failClosed) {
+      unsafeStopConfigs.push(`profiles.${profileName}.stopConditions.failClosed is false`);
+    }
+  }
+
+  if (unsafeStopConfigs.length > 0) {
+    checks.push({
+      id: "stop-conditions",
+      status: "fail",
+      message: "Factory stop conditions must fail closed.",
+      details: unsafeStopConfigs,
+      nextAction: "Set `failClosed: true` on factory and profile stopConditions in .maglio/factory.yaml."
+    });
+  } else {
+    checks.push({
+      id: "stop-conditions",
+      status: "pass",
+      message: "Fail-closed stop conditions are configured"
+    });
+  }
+
+  const hasReviewStage = blueprint.stages.some((stage) => {
+    const worker = blueprint.workers[stage.worker];
+    return worker?.role === "reviewer" && worker.freshSession;
+  });
+
+  if (!hasReviewStage) {
+    checks.push({
+      id: "review-gate",
+      status: "fail",
+      message: "No independent review stage found.",
+      nextAction: "Add a stage assigned to a `reviewer` worker with `freshSession: true`."
+    });
+  } else {
+    checks.push({
+      id: "review-gate",
+      status: "pass",
+      message: "Independent fresh-session review gate is configured"
+    });
+  }
+
+  const ok = checks.every((check) => check.status === "pass");
+
+  return {
+    ok,
+    rootDir,
+    blueprintPath,
+    checks
+  };
+}
+
+export function formatDoctorResult(result: DoctorResult): string {
+  const lines: string[] = [];
+
+  for (const check of result.checks) {
+    const badge = check.status === "pass" ? "PASS" : "FAIL";
+    lines.push(`[${badge}] ${check.id}: ${check.message}`);
+    if (check.details !== undefined) {
+      for (const detail of check.details) {
+        lines.push(`  - ${detail}`);
+      }
+    }
+    if (check.nextAction !== undefined) {
+      lines.push(`  Next step: ${check.nextAction}`);
+    }
+  }
+
+  lines.push(result.ok ? "Factory doctor passed." : "Factory doctor found issues.");
+  return lines.join("\n");
+}
