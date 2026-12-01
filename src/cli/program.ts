@@ -1,6 +1,7 @@
 import { Command, CommanderError } from "commander";
 import { createRequire } from "node:module";
 import { formatDoctorResult, runDoctor } from "../commands/doctor.js";
+import { runEval } from "../commands/eval.js";
 import { parseGraphFormat, runGraph } from "../commands/graph.js";
 import { runInit } from "../commands/init.js";
 import { runScaffold } from "../commands/scaffold.js";
@@ -123,6 +124,26 @@ export function createProgram(options?: Pick<RunCliOptions, "cwd" | "stdout" | "
         writeOut(
           `Scaffolded factory (profile: ${result.profileName}): ${result.created} created, ${result.updated} updated, ${result.skipped} skipped.\n`
         );
+      }
+    });
+
+  program
+    .command("eval")
+    .description("Run local deterministic eval suites under .maglio/evals/ and print a scorecard")
+    .option("--dry-run", "List discovered eval suites and scenarios without running graders")
+    .option("--baseline <path>", "Compare current results against a saved baseline JSON file")
+    .option("--cwd <dir>", "Target project directory", defaultCwd)
+    .action((cmdOptions: { dryRun?: boolean; baseline?: string; cwd: string }) => {
+      const globalOpts = program.opts<CliGlobalOptions>();
+      const dryRun = Boolean(cmdOptions.dryRun ?? globalOpts.dryRun);
+      const result = runEval({
+        cwd: cmdOptions.cwd,
+        dryRun,
+        ...(cmdOptions.baseline !== undefined ? { baselinePath: cmdOptions.baseline } : {})
+      });
+      writeOut(`${result.formattedOutput}\n`);
+      if (!result.ok) {
+        throw new CommanderError(1, "maglio.eval.failed", "Factory eval failed.");
       }
     });
 
