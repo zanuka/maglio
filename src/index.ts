@@ -97,6 +97,16 @@ export { emitExplainStage } from "./stages/explain.js";
 export { emitGenericStage } from "./stages/generic.js";
 export { emitHandoffStage } from "./stages/handoff.js";
 export { emitLoopStage } from "./stages/loop.js";
+export {
+  MERGE_RISK_AXES,
+  computeOverallRisk,
+  emitMergeRiskStage,
+  formatMergeRiskSummary,
+  type MergeRiskAssessment,
+  type MergeRiskAxis,
+  type MergeRiskAxisScore,
+  type RiskLevel
+} from "./stages/merge-risk.js";
 export { emitPlanStage } from "./stages/plan.js";
 export {
   CORE_STAGE_EMITTERS,

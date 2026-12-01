@@ -171,6 +171,24 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
           { name: "verification-proof", path: ".maglio/artifacts/verification-proof.md", required: true }
         ],
         outputs: [{ name: "review-report", required: true }],
+        to: "merge-risk"
+      },
+      {
+        id: "merge-risk",
+        prompt: ".maglio/stages/merge-risk.md",
+        worker: "reviewer",
+        humanGate: false,
+        inputs: [
+          { name: "review-report", required: true },
+          { name: "verification-proof", path: ".maglio/artifacts/verification-proof.md", required: true }
+        ],
+        outputs: [
+          {
+            name: "merge-risk-summary",
+            path: ".maglio/artifacts/merge-risk.md",
+            required: true
+          }
+        ],
         to: "explain"
       },
       {
@@ -180,7 +198,8 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
         humanGate: false,
         inputs: [
           { name: "review-report", required: true },
-          { name: "verification-proof", path: ".maglio/artifacts/verification-proof.md", required: true }
+          { name: "verification-proof", path: ".maglio/artifacts/verification-proof.md", required: true },
+          { name: "merge-risk-summary", path: ".maglio/artifacts/merge-risk.md", required: true }
         ],
         outputs: [{ name: "evidence-package", required: true }],
         to: "end"
