@@ -6,6 +6,21 @@ export {
   type RunCliOptions
 } from "./cli/program.js";
 export {
+  formatDoctorResult,
+  runDoctor,
+  type DoctorCheck,
+  type DoctorCheckStatus,
+  type DoctorOptions,
+  type DoctorResult
+} from "./commands/doctor.js";
+export {
+  createStarterBlueprint,
+  createStarterStagePrompt,
+  runInit,
+  type InitOptions,
+  type InitResult
+} from "./commands/init.js";
+export {
   createDryRunRecorder,
   formatDryRunPlan,
   type DryRunAction,
@@ -20,6 +35,13 @@ export {
   type MaglioErrorKind,
   type MaglioErrorOptions
 } from "./core/errors.js";
+export {
+  detectProject,
+  findProjectRoot,
+  type DetectedProject,
+  type PackageManager,
+  type ProjectStack
+} from "./core/project.js";
 export {
   ConditionalTransitionSchema,
   FactoryBlueprintSchema,
