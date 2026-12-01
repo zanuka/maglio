@@ -8,6 +8,7 @@ import { emitReviewStage } from "./review.js";
 import { emitSpecStage } from "./spec.js";
 import { emitTestsStage } from "./tests.js";
 import { emitTriageStage } from "./triage.js";
+import { emitVerifyStage } from "./verify.js";
 import type { EmittedStageFile, StageEmitter } from "./types.js";
 
 export const CORE_STAGE_EMITTERS: Readonly<Record<string, StageEmitter>> = {
@@ -17,6 +18,7 @@ export const CORE_STAGE_EMITTERS: Readonly<Record<string, StageEmitter>> = {
   tests: emitTestsStage,
   handoff: emitHandoffStage,
   loop: emitLoopStage,
+  verify: emitVerifyStage,
   review: emitReviewStage,
   explain: emitExplainStage
 };

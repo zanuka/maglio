@@ -8,10 +8,11 @@ export function emitExplainStage(context: StageEmitterContext): EmittedStageFile
     responsibilities: [
       "Summarize what changed and why in plain language without hiding trade-offs.",
       "Update owner's manual or architecture docs when system behavior changes.",
-      "Compile an evidence package detailing what was proven, what failed, and what was deferred."
+      "Attach the `verification-proof` artifact (tests, smoke checks, and UI proof if applicable) to the evidence package.",
+      "Compile an evidence package detailing what was proven, what failed, and what was deferred before marking a PR ready."
     ],
     extraStopConditions: [
-      "Never mark a run complete without attaching verification evidence."
+      "Never mark a run or PR ready without attaching verification proof to the evidence package."
     ]
   });
 

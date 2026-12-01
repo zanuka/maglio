@@ -41,7 +41,7 @@ High-level phased plan. This is a living document — priorities will shift base
 
 - [ ] Recipe format (shareable stage sets + defaults)
 - [ ] Built-in starter recipes (solo full-stack, small team, documentation-heavy, etc.) including app-specific verification skill templates
-- [ ] Lightweight "gotchas" convention so agents can record discovered verification quirks into stage/skill files (or Nocciolo)
+- [x] Lightweight "gotchas" convention so agents can record discovered verification quirks into stage/skill files (or Nocciolo)
 - [ ] Documented extension points for custom stages
 - [ ] Contribution guide focused on recipes and stage modules
 - [ ] Example factory configs in the repo
