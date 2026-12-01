@@ -1,6 +1,7 @@
 import { Command, CommanderError } from "commander";
 import { createRequire } from "node:module";
 import { formatDoctorResult, runDoctor } from "../commands/doctor.js";
+import { parseGraphFormat, runGraph } from "../commands/graph.js";
 import { runInit } from "../commands/init.js";
 import { formatError } from "../core/errors.js";
 
@@ -87,6 +88,17 @@ export function createProgram(options?: Pick<RunCliOptions, "cwd" | "stdout" | "
       if (!result.ok) {
         throw new CommanderError(1, "maglio.doctor.failed", "Factory doctor found issues.");
       }
+    });
+
+  program
+    .command("graph")
+    .description("Visualize .maglio/factory.yaml as a Mermaid flowchart or terminal ASCII diagram")
+    .option("-f, --format <format>", "Output format (mermaid or ascii)", "mermaid")
+    .option("--cwd <dir>", "Target project directory", defaultCwd)
+    .action((cmdOptions: { format: string; cwd: string }) => {
+      const format = parseGraphFormat(cmdOptions.format);
+      const result = runGraph({ cwd: cmdOptions.cwd, format });
+      writeOut(`${result.output}\n`);
     });
 
   return program;

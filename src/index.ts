@@ -14,6 +14,15 @@ export {
   type DoctorResult
 } from "./commands/doctor.js";
 export {
+  parseGraphFormat,
+  renderAsciiGraph,
+  renderMermaidGraph,
+  runGraph,
+  type GraphFormat,
+  type GraphOptions,
+  type GraphResult
+} from "./commands/graph.js";
+export {
   createStarterBlueprint,
   createStarterStagePrompt,
   runInit,
