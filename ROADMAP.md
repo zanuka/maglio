@@ -19,7 +19,7 @@ High-level phased plan. This is a living document — priorities will shift base
 ## Phase 1 — Core CLI + Declarative Blueprint
 
 - [ ] `maglio init` - detect project root, scaffold `.maglio/` and a starter `factory.yaml`
-- [ ] Declarative factory schema (typed stage `inputs`/`outputs`, conditional `to` routing for triage/gating, profiles, safety rails, model roles)
+- [x] Declarative factory schema (typed stage `inputs`/`outputs`, conditional `to` routing for triage/gating, profiles, safety rails, model roles)
 - [ ] Sensible defaults for a typical full-stack / web project
 - [ ] `maglio doctor` - validate config and required files
 - [ ] `maglio graph` - render the blueprint as a Mermaid or ASCII state diagram
