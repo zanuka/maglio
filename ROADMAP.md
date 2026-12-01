@@ -29,7 +29,7 @@ High-level phased plan. This is a living document — priorities will shift base
 
 ## Phase 2 — Scaffold: Skills, Stages, and AGENTS.md
 
-- [ ] Stage emitters for the core line: triage -> spec (human judgment gate) -> plan -> tasks/tests -> handoff -> loop -> review -> explain
+- [x] Stage emitters for the core line: triage -> spec (human judgment gate) -> plan -> tasks/tests -> handoff -> loop -> review -> explain
 - [ ] Skill / slash-command generation compatible with common agent harnesses (Cursor, Claude Code, and similar)
 - [ ] `AGENTS.md` generation or safe merge that describes the factory contract
 - [ ] Circuit-breaker and stop-condition templates

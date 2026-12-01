@@ -24,7 +24,6 @@ export {
 } from "./commands/graph.js";
 export {
   createStarterBlueprint,
-  createStarterStagePrompt,
   runInit,
   type InitOptions,
   type InitResult
@@ -77,3 +76,25 @@ export {
 } from "./schema/factory-schema.js";
 export { exportFactoryJsonSchema } from "./schema/json-schema.js";
 export { parseFactoryBlueprint, parseFactoryYaml } from "./schema/parse.js";
+export { emitExplainStage } from "./stages/explain.js";
+export { emitGenericStage } from "./stages/generic.js";
+export { emitHandoffStage } from "./stages/handoff.js";
+export { emitLoopStage } from "./stages/loop.js";
+export { emitPlanStage } from "./stages/plan.js";
+export {
+  CORE_STAGE_EMITTERS,
+  emitAllStagePrompts,
+  emitStagePrompt,
+  getStageEmitter
+} from "./stages/registry.js";
+export { emitReviewStage } from "./stages/review.js";
+export { emitSpecStage } from "./stages/spec.js";
+export { emitTestsStage } from "./stages/tests.js";
+export { emitTriageStage } from "./stages/triage.js";
+export {
+  renderStageMarkdown,
+  type EmittedStageFile,
+  type StageDocumentOptions,
+  type StageEmitter,
+  type StageEmitterContext
+} from "./stages/types.js";

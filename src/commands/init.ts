@@ -4,7 +4,8 @@ import { stringify as stringifyYaml } from "yaml";
 import { createDryRunRecorder, type DryRunPlan } from "../core/dry-run.js";
 import { MaglioError } from "../core/errors.js";
 import { detectProject, type DetectedProject } from "../core/project.js";
-import type { FactoryBlueprint, StageConfig } from "../schema/factory-schema.js";
+import type { FactoryBlueprint } from "../schema/factory-schema.js";
+import { emitStagePrompt } from "../stages/registry.js";
 
 export interface InitOptions {
   cwd: string;
@@ -108,6 +109,27 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
         worker: "foreman",
         humanGate: false,
         inputs: [{ name: "spec-doc", required: false }],
+        outputs: [{ name: "engineering-plan", path: ".maglio/artifacts/plan.md", required: true }],
+        to: "tests"
+      },
+      {
+        id: "tests",
+        prompt: ".maglio/stages/tests.md",
+        worker: "foreman",
+        humanGate: false,
+        inputs: [{ name: "engineering-plan", required: true }],
+        outputs: [{ name: "test-plan", path: ".maglio/artifacts/test-plan.md", required: true }],
+        to: "handoff"
+      },
+      {
+        id: "handoff",
+        prompt: ".maglio/stages/handoff.md",
+        worker: "foreman",
+        humanGate: false,
+        inputs: [
+          { name: "engineering-plan", required: true },
+          { name: "test-plan", required: true }
+        ],
         outputs: [{ name: "work-order", path: ".maglio/artifacts/work-order.md", required: true }],
         to: "loop"
       },
@@ -143,35 +165,6 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
       }
     ]
   };
-}
-
-export function createStarterStagePrompt(stage: StageConfig): string {
-  const inputLines =
-    stage.inputs.length > 0
-      ? stage.inputs.map((item) => `- \`${item.name}\`${item.required ? " (required)" : " (optional)"}`)
-      : ["- None"];
-
-  const outputLines =
-    stage.outputs.length > 0
-      ? stage.outputs.map((item) => `- \`${item.name}\`${item.path !== undefined ? ` -> \`${item.path}\`` : ""}`)
-      : ["- None"];
-
-  return [
-    `# Stage: ${stage.id}`,
-    "",
-    `- Worker: \`${stage.worker}\``,
-    `- Human gate: ${stage.humanGate ? "required" : "no"}`,
-    "",
-    "## Inputs",
-    ...inputLines,
-    "",
-    "## Outputs",
-    ...outputLines,
-    "",
-    "## Stop Conditions",
-    "- Stop and escalate if inputs are missing or autonomy limits are unclear.",
-    ""
-  ].join("\n");
 }
 
 export function runInit(options: InitOptions): InitResult {
@@ -227,7 +220,7 @@ export function runInit(options: InitOptions): InitResult {
       stageFiles.push({
         relPath: stage.prompt,
         absPath,
-        content: createStarterStagePrompt(stage),
+        content: emitStagePrompt(blueprint, stage).content,
         write: true
       });
     }
