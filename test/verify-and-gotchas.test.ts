@@ -64,8 +64,8 @@ describe("verify stage and gotchas feedback loop", () => {
 
     const emitted = emitExplainStage({ blueprint, stage: explainStage });
     expect(emitted.content).toContain("`verification-proof` [required]");
-    expect(emitted.content).toContain("Attach the `verification-proof` artifact");
-    expect(emitted.content).toContain("Never mark a run or PR ready without attaching verification proof");
+    expect(emitted.content).toContain("Missing `verification-proof`");
+    expect(emitted.content).toContain("Never mark a run or PR ready without verification-proof");
   });
 
   it("creates .maglio/gotchas.md during scaffold and preserves agent-recorded entries on re-run", () => {

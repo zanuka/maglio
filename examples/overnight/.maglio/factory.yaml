@@ -181,6 +181,25 @@ stages:
       - name: merge-risk-summary
         path: .maglio/artifacts/merge-risk.md
         required: true
+    to: owner-manual
+  - id: owner-manual
+    prompt: .maglio/stages/owner-manual.md
+    worker: foreman
+    humanGate: false
+    inputs:
+      - name: review-report
+        required: true
+      - name: verification-proof
+        path: .maglio/artifacts/verification-proof.md
+        required: true
+      - name: merge-risk-summary
+        path: .maglio/artifacts/merge-risk.md
+        required: true
+    outputs:
+      - name: owner-manual
+        path: docs/factory-owner-manual.md
+        required: true
+        description: Human-readable owner's manual updated for this run
     to: explain
   - id: explain
     prompt: .maglio/stages/explain.md
@@ -195,7 +214,12 @@ stages:
       - name: merge-risk-summary
         path: .maglio/artifacts/merge-risk.md
         required: true
+      - name: owner-manual
+        required: true
+        path: docs/factory-owner-manual.md
     outputs:
       - name: evidence-package
+        path: .maglio/artifacts/evidence-package.md
         required: true
+        description: Structured readiness evidence for PR descriptions
     to: end

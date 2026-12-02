@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { isMaglioError } from "../core/errors.js";
 import { findProjectRoot } from "../core/project.js";
+import { EVIDENCE_READINESS_REQUIRED_INPUTS } from "../scaffold/evidence-package.js";
 import type { FactoryBlueprint } from "../schema/factory-schema.js";
 import { parseFactoryYaml } from "../schema/parse.js";
 
@@ -199,6 +200,64 @@ export function runDoctor(options: DoctorOptions): DoctorResult {
         id: "review-contract",
         status: "pass",
         message: "Independent review contract requires plan re-check and verification re-run"
+      });
+    }
+  }
+
+  const explainStage = blueprint.stages.find((stage) => stage.id === "explain");
+  if (explainStage === undefined) {
+    checks.push({
+      id: "evidence-readiness",
+      status: "fail",
+      message: "No explain/evidence readiness stage found.",
+      nextAction: "Add an `explain` stage that requires verification-proof and merge-risk-summary before PR-ready."
+    });
+  } else {
+    const evidenceFailures: string[] = [];
+    for (const inputName of EVIDENCE_READINESS_REQUIRED_INPUTS) {
+      if (!explainStage.inputs.some((input) => input.name === inputName && input.required)) {
+        evidenceFailures.push(`stage 'explain' missing required evidence input '${inputName}'`);
+      }
+    }
+
+    const evidenceOutput = explainStage.outputs.find((output) => output.name === "evidence-package");
+    if (evidenceOutput === undefined || evidenceOutput.required !== true) {
+      evidenceFailures.push("stage 'explain' must require an `evidence-package` output");
+    } else if (evidenceOutput.path === undefined || evidenceOutput.path.length === 0) {
+      evidenceFailures.push("stage 'explain' evidence-package output must declare a concrete path");
+    }
+
+    const promptAbsPath = path.join(rootDir, explainStage.prompt);
+    if (existsSync(promptAbsPath)) {
+      const prompt = readFileSync(promptAbsPath, "utf8").toLowerCase();
+      const requiredPhrases = [
+        "evidence package",
+        "verification-proof",
+        "merge-risk-summary",
+        "not ready",
+        "deferred"
+      ] as const;
+      for (const phrase of requiredPhrases) {
+        if (!prompt.includes(phrase)) {
+          evidenceFailures.push(`stage 'explain' prompt missing required readiness text '${phrase}'`);
+        }
+      }
+    }
+
+    if (evidenceFailures.length > 0) {
+      checks.push({
+        id: "evidence-readiness",
+        status: "fail",
+        message: "Evidence package readiness contract is incomplete.",
+        details: evidenceFailures,
+        nextAction:
+          "Ensure `explain` requires verification-proof, merge-risk-summary, review-report, and owner-manual, emits an evidence-package path, and fails closed when evidence is missing."
+      });
+    } else {
+      checks.push({
+        id: "evidence-readiness",
+        status: "pass",
+        message: "Evidence package readiness contract fails closed without required proof"
       });
     }
   }
