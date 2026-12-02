@@ -5,6 +5,7 @@ import { findProjectRoot } from "../core/project.js";
 import { EVIDENCE_READINESS_REQUIRED_INPUTS } from "../scaffold/evidence-package.js";
 import type { FactoryBlueprint } from "../schema/factory-schema.js";
 import { parseFactoryYaml } from "../schema/parse.js";
+import { PROOF_CONTRACT_REQUIRED_PHRASES } from "../stages/proof.js";
 
 export type DoctorCheckStatus = "pass" | "fail";
 
@@ -200,6 +201,54 @@ export function runDoctor(options: DoctorOptions): DoctorResult {
         id: "review-contract",
         status: "pass",
         message: "Independent review contract requires plan re-check and verification re-run"
+      });
+    }
+  }
+
+  const proofStage = blueprint.stages.find((stage) => stage.id === "proof");
+  if (proofStage !== undefined) {
+    const proofFailures: string[] = [];
+    for (const inputName of ["work-order", "verification-proof"] as const) {
+      if (!proofStage.inputs.some((input) => input.name === inputName && input.required)) {
+        proofFailures.push(`stage 'proof' missing required input '${inputName}'`);
+      }
+    }
+
+    const proofOutput = proofStage.outputs.find((output) => output.name === "proof-demo");
+    if (proofOutput === undefined || proofOutput.required !== true) {
+      proofFailures.push("stage 'proof' must require a `proof-demo` output");
+    } else if (proofOutput.path === undefined || proofOutput.path.length === 0) {
+      proofFailures.push("stage 'proof' proof-demo output must declare a concrete path");
+    }
+
+    if (proofStage.to === "loop") {
+      proofFailures.push("stage 'proof' must stay outside the builder loop");
+    }
+
+    const promptAbsPath = path.join(rootDir, proofStage.prompt);
+    if (existsSync(promptAbsPath)) {
+      const prompt = readFileSync(promptAbsPath, "utf8").toLowerCase();
+      for (const phrase of PROOF_CONTRACT_REQUIRED_PHRASES) {
+        if (!prompt.includes(phrase)) {
+          proofFailures.push(`stage 'proof' prompt missing required contract text '${phrase}'`);
+        }
+      }
+    }
+
+    if (proofFailures.length > 0) {
+      checks.push({
+        id: "proof-contract",
+        status: "fail",
+        message: "Optional proof/demo stage contract is incomplete.",
+        details: proofFailures,
+        nextAction:
+          "Ensure `proof` stays after verify (not inside loop), requires work-order + verification-proof, writes proof-demo, and includes browser/screenshot/CLI demo templates."
+      });
+    } else {
+      checks.push({
+        id: "proof-contract",
+        status: "pass",
+        message: "Optional proof/demo stage writes a local reviewable walkthrough artifact"
       });
     }
   }

@@ -86,11 +86,36 @@ STRATEGY.md expects progressive autonomy with explicit gates:
 - Ambiguous work → `spec` (human gate) before code
 - Planning → packaged work order → execution (`loop`)
 - Verification proof in `verify` before independent `review`
+- Optional pluggable `proof` / demo stage (browser walkthrough, screenshots/logs, or CLI recording) may sit between `verify` and `review` for UI-heavy recipes; it must not fold into `loop`
 - Review by a **fresh-session** agent that did not build the work (plan/work-order re-check, verification re-run, accept/reject rationale)
 - `review` stays distinct after `verify` and must not fold into `loop`
 
 A custom stage should have **one job** and clear stop conditions.
 If autonomy limits are unclear, fail closed and escalate.
+
+## Optional `proof` / demo stage
+
+`proof` is a first-class optional stage for local demo walkthroughs.
+It is registered in `src/stages/registry.ts` but **not** part of the default starter line.
+CLI/library factories omit it; UI-heavy recipes can opt in.
+
+Opt in from a recipe:
+
+```yaml
+optInStages:
+  - proof
+```
+
+`applyRecipe()` inserts `proof` between `verify` and `review`, writes `.maglio/artifacts/proof-demo.md` on scaffold, and keeps the stage outside the builder loop.
+Doctor only enforces the proof contract when the stage is present.
+
+Templates covered by the emitter:
+
+- Browser walkthrough
+- Screenshot / log capture
+- CLI demo recording
+
+Keep `verification-proof` (automated checks from `verify`) separate from `proof-demo` (human-replayable demo).
 
 ## Example: custom `api-contract` stage (scaffold/config only)
 

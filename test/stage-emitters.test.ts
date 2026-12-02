@@ -20,7 +20,7 @@ function createDemoBlueprint() {
 }
 
 describe("core stage emitters", () => {
-  it("registers all 11 core stages in the default line", () => {
+  it("registers core emitters including optional proof while starter stays lean", () => {
     expect(Object.keys(CORE_STAGE_EMITTERS)).toEqual([
       "triage",
       "spec",
@@ -29,11 +29,14 @@ describe("core stage emitters", () => {
       "handoff",
       "loop",
       "verify",
+      "proof",
       "review",
       "merge-risk",
       "owner-manual",
       "explain"
     ]);
+    expect(createDemoBlueprint().stages.map((stage) => stage.id)).not.toContain("proof");
+    expect(createDemoBlueprint().stages).toHaveLength(11);
   });
 
   it("emits triage stage with conditional routing and no-code guardrail", () => {

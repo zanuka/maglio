@@ -9,7 +9,9 @@ assumptions:
   notes: Expects a web app with UI routes, API surfaces, and automated tests.
 defaults:
   defaultProfile: light
-  description: Full-stack web factory with triage/spec gates, verify, merge-risk, and evidence packages.
+  description: Full-stack web factory with triage/spec gates, optional proof/demo, verify, merge-risk, and evidence packages.
+optInStages:
+  - proof
 verificationSkillTemplate: |
   # Full-stack Web Verification Skill
 
@@ -66,3 +68,17 @@ evals:
               includes:
                 - UI / Browser / DevTools Proof
                 - Gotchas Feedback Loop
+        - id: proof-stage-contract
+          description: Optional proof/demo stage emits a local reviewable walkthrough artifact
+          assertions:
+            - type: stage-contract
+              stage: proof
+              requireOutputs:
+                - proof-demo
+            - type: prompt-contains
+              stage: proof
+              includes:
+                - Browser walkthrough
+                - Screenshot / log capture
+                - CLI demo recording
+                - Do not fold

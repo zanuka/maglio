@@ -58,12 +58,15 @@ describe("recipes", () => {
     expect(existsSync(path.join(dir, ".maglio", "factory.yaml"))).toBe(true);
     expect(existsSync(path.join(dir, ".maglio", "skills", "verify.md"))).toBe(true);
     expect(existsSync(path.join(dir, ".maglio", "evals", "fullstack-web.yaml"))).toBe(true);
+    expect(readFileSync(path.join(dir, ".maglio", "factory.yaml"), "utf8")).toContain("id: proof");
+    expect(existsSync(path.join(dir, ".maglio", "stages", "proof.md"))).toBe(true);
     expect(readFileSync(path.join(dir, ".maglio", "skills", "verify.md"), "utf8")).toContain(
       "UI/browser proof"
     );
 
     const doctor = runDoctor({ cwd: dir });
     expect(doctor.ok).toBe(true);
+    expect(doctor.checks.find((check) => check.id === "proof-contract")?.status).toBe("pass");
   });
 
   it("scaffolds ts-cli-library with CLI-focused verification that passes doctor", () => {
@@ -81,6 +84,9 @@ describe("recipes", () => {
     );
     expect(readFileSync(path.join(dir, ".maglio", "factory.yaml"), "utf8")).toContain(
       "typecheck-failure"
+    );
+    expect(readFileSync(path.join(dir, ".maglio", "factory.yaml"), "utf8")).not.toContain(
+      "id: proof"
     );
 
     expect(runDoctor({ cwd: dir }).ok).toBe(true);
