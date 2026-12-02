@@ -13,12 +13,22 @@ Thanks for your interest in contributing. Maglio is being developed in public an
 ```bash
 git clone <repo-url>
 cd maglio
-npm install
-npm run typecheck
-npm run lint
-npm run build
-npm test
+pnpm install
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm test
 ```
+
+After `pnpm build`, run the local CLI with:
+
+```bash
+pnpm maglio --help
+pnpm maglio init
+pnpm maglio scaffold
+```
+
+(`pnpm maglio` maps to `node ./dist/bin/maglio.js`. Use `pnpm dev -- --help` to run from TypeScript without a build.)
 
 ## How to Contribute
 

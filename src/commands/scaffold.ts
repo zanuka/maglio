@@ -5,6 +5,7 @@ import { MaglioError } from "../core/errors.js";
 import { findProjectRoot } from "../core/project.js";
 import { mergeAgentsMd, renderAgentsFactorySection } from "../scaffold/agents-md.js";
 import { GOTCHAS_FILE_PATH, renderGotchasTemplate } from "../scaffold/gotchas.js";
+import { OWNER_MANUAL_FILE_PATH, renderOwnerManualTemplate } from "../scaffold/owner-manual.js";
 import { emitSkillsForBlueprint, type HarnessTarget } from "../scaffold/skills.js";
 import { parseFactoryYaml } from "../schema/parse.js";
 import { emitAllStagePrompts } from "../stages/registry.js";
@@ -89,6 +90,13 @@ export function runScaffold(options: ScaffoldOptions): ScaffoldResult {
     createOnly: true
   });
 
+  targets.push({
+    relPath: OWNER_MANUAL_FILE_PATH,
+    content: renderOwnerManualTemplate(blueprint.name),
+    reason: "owner's manual starter",
+    createOnly: true
+  });
+
   const agentsRelPath = "AGENTS.md";
   const agentsAbsPath = path.join(rootDir, agentsRelPath);
   const existingAgents = existsSync(agentsAbsPath) ? readFileSync(agentsAbsPath, "utf8") : undefined;
@@ -122,14 +130,14 @@ export function runScaffold(options: ScaffoldOptions): ScaffoldResult {
       recorder.record({
         operation: "skip",
         target: target.relPath,
-        reason: "preserving existing gotchas"
+        reason: "preserving existing file"
       });
       plannedWrites.push({
         relPath: target.relPath,
         absPath,
         content: target.content,
         operation: "skip",
-        reason: "preserving existing gotchas"
+        reason: "preserving existing file"
       });
     } else {
       const current = readFileSync(absPath, "utf8");

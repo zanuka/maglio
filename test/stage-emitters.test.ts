@@ -20,7 +20,7 @@ function createDemoBlueprint() {
 }
 
 describe("core stage emitters", () => {
-  it("registers all 10 core stages in the default line", () => {
+  it("registers all 11 core stages in the default line", () => {
     expect(Object.keys(CORE_STAGE_EMITTERS)).toEqual([
       "triage",
       "spec",
@@ -31,6 +31,7 @@ describe("core stage emitters", () => {
       "verify",
       "review",
       "merge-risk",
+      "owner-manual",
       "explain"
     ]);
   });
@@ -73,7 +74,7 @@ describe("core stage emitters", () => {
     const blueprint = createDemoBlueprint();
     const emittedFiles = emitAllStagePrompts(blueprint);
 
-    expect(emittedFiles).toHaveLength(10);
+    expect(emittedFiles).toHaveLength(11);
     for (const file of emittedFiles) {
       expect(file.path).toMatch(/^\.maglio\/stages\/[a-z-]+\.md$/);
       expect(file.content).toContain("## Inputs");

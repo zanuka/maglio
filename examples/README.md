@@ -15,7 +15,7 @@ They highlight **triage → spec (human gate) → plan → tests → handoff →
 
 ## Inspect locally
 
-From the Maglio repo root (after `npm run build`):
+From the Maglio repo root (after `pnpm build`):
 
 ```bash
 # Validate blueprint, stage prompts, fail-closed stops, and review gate

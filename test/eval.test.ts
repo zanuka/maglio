@@ -54,7 +54,7 @@ describe("maglio eval harness", () => {
     expect(code).toBe(0);
     expect(stderr).toBe("");
     expect(stdout).toContain("Maglio Eval Scorecard");
-    expect(stdout).toContain("[PASS] core-factory-evals: 3/3 (100%, threshold 100%)");
+    expect(stdout).toContain("[PASS] core-factory-evals: 4/4 (100%, threshold 100%)");
     expect(stdout).toContain("Eval passed.");
   });
 
@@ -117,7 +117,7 @@ describe("maglio eval harness", () => {
 
     expect(code).toBe(0);
     expect(stdout).toContain("[dry-run] maglio eval: no graders were executed.");
-    expect(stdout).toContain("SUITE core-factory-evals (3 scenarios");
+    expect(stdout).toContain("SUITE core-factory-evals (4 scenarios");
   });
 
   it("compares results against a baseline JSON file and reports regressions", () => {
