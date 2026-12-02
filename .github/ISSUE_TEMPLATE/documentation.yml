@@ -1,0 +1,62 @@
+name: Documentation gap
+description: Report missing, unclear, or outdated Maglio docs.
+title: "docs: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for gaps in README, STRATEGY, ROADMAP, CONTRIBUTING, recipe docs, or generated factory guidance.
+        Link related docs when you can: [STRATEGY.md](https://github.com/zanuka/maglio/blob/main/STRATEGY.md), [ROADMAP.md](https://github.com/zanuka/maglio/blob/main/ROADMAP.md), [CONTRIBUTING.md](https://github.com/zanuka/maglio/blob/main/CONTRIBUTING.md).
+
+  - type: dropdown
+    id: doc-area
+    attributes:
+      label: Documentation area
+      options:
+        - README / getting started
+        - STRATEGY.md / vision
+        - ROADMAP.md
+        - CONTRIBUTING / recipes
+        - CLI help / command DX
+        - Generated factory artifacts (AGENTS.md, stages, skills)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: Doc location
+      description: File path, section heading, or URL.
+      placeholder: CONTRIBUTING.md#authoring-recipes
+    validations:
+      required: true
+
+  - type: textarea
+    id: gap
+    attributes:
+      label: What is missing or unclear?
+      description: Describe the gap from a new contributor or factory operator perspective.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement
+      description: Optional outline, wording, or example that would have helped.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: related-commands
+    attributes:
+      label: Related commands (if any)
+      options:
+        - label: maglio init / --recipe
+        - label: maglio scaffold
+        - label: maglio doctor
+        - label: maglio graph
+        - label: maglio eval
+        - label: None / docs-only

@@ -1,0 +1,91 @@
+name: Bug report
+description: Report a Maglio CLI, scaffold, doctor, graph, eval, or recipe bug.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Maglio.
+        Please keep reports local and concrete - no cloud account or hosted runtime is required.
+        Align with [STRATEGY.md](https://github.com/zanuka/maglio/blob/main/STRATEGY.md) and [ROADMAP.md](https://github.com/zanuka/maglio/blob/main/ROADMAP.md).
+
+  - type: input
+    id: maglio-version
+    attributes:
+      label: Maglio version
+      description: Output of `maglio --version` (or commit SHA if running from source).
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: command
+    attributes:
+      label: Command invoked
+      description: Exact Maglio command that failed or behaved unexpectedly.
+      placeholder: maglio doctor --cwd .
+    validations:
+      required: true
+
+  - type: textarea
+    id: dry-run
+    attributes:
+      label: `--dry-run` output (if applicable)
+      description: Paste `maglio <command> --dry-run` output for mutating commands (`init`, `scaffold`, migrations, etc.).
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Minimal local steps to reproduce. Prefer a temporary repo or `maglio init` / `--recipe` path.
+      placeholder: |
+        1. `maglio init --recipe ts-cli-library`
+        2. `maglio doctor`
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include actionable error text, exit code, and relevant file paths.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: safety-rails
+    attributes:
+      label: Are stop conditions or review gates involved?
+      description: Maglio should fail closed when autonomy limits or independent review are unclear.
+      options:
+        - "No / not sure"
+        - "Yes - stop conditions / circuit breakers"
+        - "Yes - human judgment gate (e.g. spec)"
+        - "Yes - independent fresh-session review"
+        - "Yes - evidence / verification readiness"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node version, package manager, and whether this is a consumer repo or Maglio itself.
+      placeholder: |
+        - OS: macOS 15
+        - Node: 22.x
+        - Package manager: npm
+    validations:
+      required: false
