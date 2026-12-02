@@ -13,11 +13,11 @@ Thanks for your interest in contributing. Maglio is being developed in public an
 ```bash
 git clone <repo-url>
 cd maglio
-npm install
-npm run typecheck
-npm run lint
-npm run build
-npm test
+pnpm install
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm test
 ```
 
 ## How to Contribute

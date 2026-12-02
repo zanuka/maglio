@@ -9,10 +9,10 @@
 - [ ] ROADMAP.md updated if a phase item was completed or significantly changed
 
 ## Test plan
-- [ ] `npm run typecheck`
-- [ ] `npm run lint`
-- [ ] `npm run build`
-- [ ] `npm test`
+- [ ] `pnpm typecheck`
+- [ ] `pnpm lint`
+- [ ] `pnpm build`
+- [ ] `pnpm test`
 - [ ] Manual CLI check if user-facing (`--help`, `--dry-run`, or relevant command)
 
 ## Notes

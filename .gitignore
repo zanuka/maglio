@@ -57,7 +57,7 @@ tmp/
 temp/
 *.tmp
 
-# Package manager lockfiles (uncomment the ones you do NOT want to commit)
-# package-lock.json
-# yarn.lock
-# pnpm-lock.yaml
+# Package manager lockfiles
+package-lock.json
+yarn.lock
+# pnpm-lock.yaml is the committed source of truth
