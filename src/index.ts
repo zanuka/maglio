@@ -91,6 +91,12 @@ export {
   mergeAgentsMd,
   renderAgentsFactorySection
 } from "./scaffold/agents-md.js";
+export {
+  EVIDENCE_PACKAGE_FILE_PATH,
+  EVIDENCE_PACKAGE_REQUIRED_SECTIONS,
+  EVIDENCE_READINESS_REQUIRED_INPUTS,
+  renderEvidencePackageTemplate
+} from "./scaffold/evidence-package.js";
 export { GOTCHAS_FILE_PATH, renderGotchasTemplate } from "./scaffold/gotchas.js";
 export {
   OWNER_MANUAL_FILE_PATH,

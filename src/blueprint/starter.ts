@@ -202,7 +202,14 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
           { name: "merge-risk-summary", path: ".maglio/artifacts/merge-risk.md", required: true },
           { name: "owner-manual", path: "docs/factory-owner-manual.md", required: true }
         ],
-        outputs: [{ name: "evidence-package", required: true }],
+        outputs: [
+          {
+            name: "evidence-package",
+            path: ".maglio/artifacts/evidence-package.md",
+            required: true,
+            description: "Structured readiness evidence for PR descriptions"
+          }
+        ],
         to: "end"
       }
     ]

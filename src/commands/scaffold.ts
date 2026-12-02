@@ -4,6 +4,10 @@ import { createDryRunRecorder, type DryRunPlan } from "../core/dry-run.js";
 import { MaglioError } from "../core/errors.js";
 import { findProjectRoot } from "../core/project.js";
 import { mergeAgentsMd, renderAgentsFactorySection } from "../scaffold/agents-md.js";
+import {
+  EVIDENCE_PACKAGE_FILE_PATH,
+  renderEvidencePackageTemplate
+} from "../scaffold/evidence-package.js";
 import { GOTCHAS_FILE_PATH, renderGotchasTemplate } from "../scaffold/gotchas.js";
 import { OWNER_MANUAL_FILE_PATH, renderOwnerManualTemplate } from "../scaffold/owner-manual.js";
 import { emitSkillsForBlueprint, type HarnessTarget } from "../scaffold/skills.js";
@@ -94,6 +98,13 @@ export function runScaffold(options: ScaffoldOptions): ScaffoldResult {
     relPath: OWNER_MANUAL_FILE_PATH,
     content: renderOwnerManualTemplate(blueprint.name),
     reason: "owner's manual starter",
+    createOnly: true
+  });
+
+  targets.push({
+    relPath: EVIDENCE_PACKAGE_FILE_PATH,
+    content: renderEvidencePackageTemplate(blueprint.name),
+    reason: "evidence package template",
     createOnly: true
   });
 
