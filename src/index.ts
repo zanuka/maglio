@@ -62,6 +62,24 @@ export {
   type InitOptions,
   type InitResult
 } from "./commands/init.js";
+export { applyRecipe, findRecipe, listRecipeIds, type AppliedRecipe } from "./recipes/apply.js";
+export {
+  loadAllRecipes,
+  loadBuiltInRecipes,
+  loadProjectRecipes,
+  parseRecipeManifest,
+  parseRecipeYaml
+} from "./recipes/loader.js";
+export {
+  RecipeAssumptionsSchema,
+  RecipeDefaultsSchema,
+  RecipeEvalFileSchema,
+  RecipeManifestSchema,
+  type RecipeAssumptions,
+  type RecipeDefaults,
+  type RecipeEvalFile,
+  type RecipeManifest
+} from "./recipes/schema.js";
 export {
   runScaffold,
   type ScaffoldOptions,

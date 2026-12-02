@@ -59,16 +59,18 @@ export function createProgram(options?: Pick<RunCliOptions, "cwd" | "stdout" | "
   program
     .command("init")
     .description("Detect project root and scaffold a starter .maglio/factory.yaml blueprint")
+    .option("-r, --recipe <name>", "Built-in or project recipe to apply (for example fullstack-web)")
     .option("--dry-run", "Preview planned workspace changes without writing files")
     .option("--force", "Overwrite existing .maglio/factory.yaml and starter stage prompts", false)
     .option("--cwd <dir>", "Target project directory", defaultCwd)
-    .action((cmdOptions: { dryRun?: boolean; force?: boolean; cwd: string }) => {
+    .action((cmdOptions: { recipe?: string; dryRun?: boolean; force?: boolean; cwd: string }) => {
       const globalOpts = program.opts<CliGlobalOptions>();
       const dryRun = Boolean(cmdOptions.dryRun ?? globalOpts.dryRun);
       const result = runInit({
         cwd: cmdOptions.cwd,
         dryRun,
-        force: Boolean(cmdOptions.force)
+        force: Boolean(cmdOptions.force),
+        ...(cmdOptions.recipe !== undefined ? { recipe: cmdOptions.recipe } : {})
       });
 
       if (result.dryRun) {
@@ -76,6 +78,9 @@ export function createProgram(options?: Pick<RunCliOptions, "cwd" | "stdout" | "
       } else {
         writeOut(`Initialized Maglio factory at ${result.blueprintPath}\n`);
         writeOut(`Detected project: ${result.project.name} (${result.project.stack})\n`);
+        if (result.recipeId !== undefined) {
+          writeOut(`Recipe: ${result.recipeId}\n`);
+        }
         writeOut("Next step: Review .maglio/factory.yaml and run `maglio doctor`.\n");
       }
     });

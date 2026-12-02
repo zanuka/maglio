@@ -1,0 +1,74 @@
+version: 1
+id: ts-cli-library
+name: TypeScript CLI / Library
+description: Progressive-autonomy factory for TypeScript CLIs and libraries focused on package exports, typecheck, and CLI smoke checks.
+assumptions:
+  stack: typescript-cli-library
+  teamSize: solo-to-small-team
+  autonomy: progressive
+  notes: Expects a Node.js package with build/typecheck scripts and optional CLI bin entry.
+defaults:
+  defaultProfile: light
+  description: TypeScript CLI/library factory with fail-closed stop conditions and CLI-first verification.
+  stopConditions:
+    maxIterations: 5
+    maxConsecutiveFailures: 2
+    failClosed: true
+    stopOn:
+      - missing-spec
+      - failing-tests
+      - typecheck-failure
+      - unclear-autonomy-limit
+verificationSkillTemplate: |
+  # TypeScript CLI / Library Verification Skill
+
+  Run this after the execution loop and before review.
+
+  ## Required Checks
+  - `npm run typecheck` (or package equivalent)
+  - `npm run lint` when available
+  - `npm test` / unit and integration suites
+  - CLI smoke checks for changed commands (`--help`, `--version`, and one happy-path invocation)
+  - Confirm public package exports and bin entry still resolve
+
+  ## Proof Artifacts
+  - Write `.maglio/artifacts/verification-proof.md`
+  - Capture command output and exit codes
+  - Record newly discovered quirks in `.maglio/gotchas.md`
+
+  ## Stop Conditions
+  - Do not mark verification complete without typecheck and smoke-check proof
+  - Return to `loop` if package exports or CLI entrypoints break
+evals:
+  - filename: ts-cli-library.yaml
+    content: |
+      version: 1
+      name: ts-cli-library-evals
+      passThreshold: 1
+      scenarios:
+        - id: triage-routes-ambiguous-to-spec
+          description: Ambiguous product decisions route to the spec human gate
+          assertions:
+            - type: routing
+              stage: triage
+              expectedTarget: spec
+              whenIncludes: ambiguous
+            - type: stage-contract
+              stage: spec
+              requireHumanGate: true
+        - id: review-uses-fresh-reviewer
+          description: Review stage uses an independent fresh-session reviewer
+          assertions:
+            - type: stage-contract
+              stage: review
+              requireWorkerRole: reviewer
+              requireInputs:
+                - verification-proof
+        - id: explain-requires-evidence
+          description: Explain stage requires verification and merge-risk evidence
+          assertions:
+            - type: evidence-required
+              stage: explain
+              artifacts:
+                - verification-proof
+                - merge-risk-summary

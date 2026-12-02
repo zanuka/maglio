@@ -1,0 +1,68 @@
+version: 1
+id: fullstack-web
+name: Full-stack Web App
+description: Progressive-autonomy factory for TypeScript full-stack web apps with UI, API, and browser verification.
+assumptions:
+  stack: typescript-fullstack
+  teamSize: solo-to-small-team
+  autonomy: progressive
+  notes: Expects a web app with UI routes, API surfaces, and automated tests.
+defaults:
+  defaultProfile: light
+  description: Full-stack web factory with triage/spec gates, verify, merge-risk, and evidence packages.
+verificationSkillTemplate: |
+  # Full-stack Web Verification Skill
+
+  Run this after the execution loop and before review.
+
+  ## Required Checks
+  - Unit and integration tests for changed modules
+  - Typecheck and lint
+  - API smoke checks for modified endpoints
+  - UI/browser proof for changed user-facing flows (screenshot, console log, or short walkthrough)
+
+  ## Proof Artifacts
+  - Write `.maglio/artifacts/verification-proof.md`
+  - Attach failing and passing command output summaries
+  - Record newly discovered quirks in `.maglio/gotchas.md`
+
+  ## Stop Conditions
+  - Do not mark verification complete without UI/browser proof when UI behavior changed
+  - Return to `loop` if any required check fails
+evals:
+  - filename: fullstack-web.yaml
+    content: |
+      version: 1
+      name: fullstack-web-evals
+      passThreshold: 1
+      scenarios:
+        - id: triage-routes-ambiguous-to-spec
+          description: Ambiguous product decisions route to the spec human gate
+          assertions:
+            - type: routing
+              stage: triage
+              expectedTarget: spec
+              whenIncludes: ambiguous
+            - type: stage-contract
+              stage: spec
+              requireHumanGate: true
+        - id: verify-requires-proof-output
+          description: Verify stage emits verification-proof for review and explain
+          assertions:
+            - type: stage-contract
+              stage: verify
+              requireOutputs:
+                - verification-proof
+            - type: evidence-required
+              stage: explain
+              artifacts:
+                - verification-proof
+                - merge-risk-summary
+        - id: verify-prompt-includes-ui-proof
+          description: Full-stack verify prompt requires UI/browser proof guidance
+          assertions:
+            - type: prompt-contains
+              stage: verify
+              includes:
+                - UI / Browser / DevTools Proof
+                - Gotchas Feedback Loop
