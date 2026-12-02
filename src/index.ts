@@ -14,6 +14,40 @@ export {
   type DoctorResult
 } from "./commands/doctor.js";
 export {
+  createStarterEvalSuite,
+  runEval,
+  type EvalCommandResult,
+  type EvalOptions
+} from "./commands/eval.js";
+export {
+  compareWithBaseline,
+  evaluateScenario,
+  evaluateSuite,
+  formatEvalScorecard,
+  toEvalBaseline,
+  type AssertionResult,
+  type AssertionStatus,
+  type BaselineDiff,
+  type EvalBaseline,
+  type EvalReport,
+  type ScenarioResult,
+  type SuiteResult
+} from "./evals/runner.js";
+export {
+  EvalAssertionSchema,
+  EvalScenarioSchema,
+  EvalSuiteSchema,
+  EvidenceRequiredAssertionSchema,
+  LlmRubricAssertionSchema,
+  PromptContainsAssertionSchema,
+  RoutingAssertionSchema,
+  StageContractAssertionSchema,
+  parseEvalSuiteYaml,
+  type EvalAssertion,
+  type EvalScenario,
+  type EvalSuite
+} from "./evals/schema.js";
+export {
   parseGraphFormat,
   renderAsciiGraph,
   renderMermaidGraph,
