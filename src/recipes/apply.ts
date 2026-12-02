@@ -1,14 +1,26 @@
 import { createStarterBlueprint } from "../blueprint/starter.js";
 import type { DetectedProject } from "../core/project.js";
-import type { FactoryBlueprint } from "../schema/factory-schema.js";
-import { parseFactoryBlueprint } from "../schema/parse.js";
-import type { RecipeManifest } from "./schema.js";
 import { MaglioError } from "../core/errors.js";
+import type { FactoryBlueprint, StageConfig } from "../schema/factory-schema.js";
+import { parseFactoryBlueprint } from "../schema/parse.js";
+import { insertProofStage } from "../stages/proof.js";
+import type { RecipeManifest } from "./schema.js";
 
 export interface AppliedRecipe {
   blueprint: FactoryBlueprint;
   verificationSkillTemplate: string | undefined;
   evals: ReadonlyArray<{ filename: string; content: string }>;
+}
+
+function applyOptInStages(
+  stages: readonly StageConfig[],
+  optInStages: readonly string[]
+): StageConfig[] {
+  let next = stages.map((stage) => ({ ...stage }));
+  if (optInStages.includes("proof")) {
+    next = insertProofStage(next);
+  }
+  return next;
 }
 
 export function applyRecipe(project: DetectedProject, recipe: RecipeManifest): AppliedRecipe {
@@ -33,7 +45,7 @@ export function applyRecipe(project: DetectedProject, recipe: RecipeManifest): A
     workers,
     profiles,
     stopConditions: recipe.defaults.stopConditions ?? base.stopConditions,
-    stages: recipe.stages ?? base.stages
+    stages: applyOptInStages(recipe.stages ?? base.stages, recipe.optInStages)
   };
 
   const blueprint = parseFactoryBlueprint(candidate);

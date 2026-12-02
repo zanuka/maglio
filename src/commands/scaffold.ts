@@ -10,6 +10,10 @@ import {
 } from "../scaffold/evidence-package.js";
 import { GOTCHAS_FILE_PATH, renderGotchasTemplate } from "../scaffold/gotchas.js";
 import { OWNER_MANUAL_FILE_PATH, renderOwnerManualTemplate } from "../scaffold/owner-manual.js";
+import {
+  PROOF_DEMO_FILE_PATH,
+  renderProofDemoTemplate
+} from "../scaffold/proof-demo.js";
 import { emitSkillsForBlueprint, type HarnessTarget } from "../scaffold/skills.js";
 import { parseFactoryYaml } from "../schema/parse.js";
 import { emitAllStagePrompts } from "../stages/registry.js";
@@ -107,6 +111,15 @@ export function runScaffold(options: ScaffoldOptions): ScaffoldResult {
     reason: "evidence package template",
     createOnly: true
   });
+
+  if (blueprint.stages.some((stage) => stage.id === "proof")) {
+    targets.push({
+      relPath: PROOF_DEMO_FILE_PATH,
+      content: renderProofDemoTemplate(blueprint.name),
+      reason: "proof/demo package template",
+      createOnly: true
+    });
+  }
 
   const agentsRelPath = "AGENTS.md";
   const agentsAbsPath = path.join(rootDir, agentsRelPath);

@@ -3,9 +3,10 @@
 Local, version-controlled factory configs you can inspect without a hosted runtime.
 
 Each example is a mini project with `.maglio/factory.yaml`, stage prompts, and starter evals.
-They highlight **triage → spec (human gate) → plan → tests → handoff → loop → verify → review (fresh-session, after verify) → merge-risk → explain**, not a linear unsupervised loop.
+They highlight **triage → spec (human gate) → plan → tests → handoff → loop → verify → (optional proof) → review (fresh-session, after verify) → merge-risk → explain**, not a linear unsupervised loop.
 
 `review` stays a distinct independent gate after `verify`: plan/work-order re-check, verification re-run, and written accept/reject rationale.
+`fullstack-web` opts into the pluggable `proof` demo stage; `light-hitl` / `overnight` omit it.
 
 ## Examples
 
@@ -13,7 +14,7 @@ They highlight **triage → spec (human gate) → plan → tests → handoff →
 |---------|---------|-----------------|
 | [`light-hitl`](./light-hitl/) | Daytime human-in-the-loop autonomy, triage/spec gates, verify + fresh-session review + merge-risk | `light` |
 | [`overnight`](./overnight/) | Same stage line with stricter overnight stop conditions (`maxDurationMinutes`, `maxFilesChanged`, `high-merge-risk`) | `overnight` |
-| [`fullstack-web`](./fullstack-web/) | Recipe-derived factory from `maglio init --recipe fullstack-web` (UI/browser verification skill + recipe evals) | `light` |
+| [`fullstack-web`](./fullstack-web/) | Recipe-derived factory from `maglio init --recipe fullstack-web` (UI/browser verification skill, optional `proof` demo stage, recipe evals) | `light` |
 
 ## Inspect locally
 
