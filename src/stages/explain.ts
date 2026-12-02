@@ -7,12 +7,12 @@ export function emitExplainStage(context: StageEmitterContext): EmittedStageFile
       "Produce a comprehension-first explanation, owner's manual updates, and an evidence package so humans understand and trust what was built.",
     responsibilities: [
       "Summarize what changed and why in plain language without hiding trade-offs.",
-      "Update owner's manual or architecture docs when system behavior changes.",
+      "Confirm the owner's manual was updated for behavior changes (or explicitly note why no manual update was required).",
       "Attach the `verification-proof` artifact (tests, smoke checks, and UI proof if applicable) to the evidence package.",
       "Compile an evidence package detailing what was proven, what failed, and what was deferred before marking a PR ready."
     ],
     extraStopConditions: [
-      "Never mark a run or PR ready without attaching verification proof to the evidence package."
+      "Never mark a run or PR ready without attaching verification proof and the owner-manual artifact to the evidence package."
     ]
   });
 

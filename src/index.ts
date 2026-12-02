@@ -93,6 +93,10 @@ export {
 } from "./scaffold/agents-md.js";
 export { GOTCHAS_FILE_PATH, renderGotchasTemplate } from "./scaffold/gotchas.js";
 export {
+  OWNER_MANUAL_FILE_PATH,
+  renderOwnerManualTemplate
+} from "./scaffold/owner-manual.js";
+export {
   emitSkillsForBlueprint,
   type EmittedSkillFile,
   type HarnessTarget
@@ -159,6 +163,10 @@ export {
   type MergeRiskAxisScore,
   type RiskLevel
 } from "./stages/merge-risk.js";
+export {
+  OWNER_MANUAL_DEFAULT_PATH,
+  emitOwnerManualStage
+} from "./stages/owner-manual.js";
 export { emitPlanStage } from "./stages/plan.js";
 export {
   CORE_STAGE_EMITTERS,

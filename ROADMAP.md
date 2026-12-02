@@ -50,7 +50,7 @@ High-level phased plan. This is a living document — priorities will shift base
 
 ## Phase 4 — Comprehension & Evidence
 
-- [ ] Owner’s manual generation / update stage
+- [x] Owner’s manual generation / update stage
 - [ ] Review-stage contract (fresh agent, plan re-check, test re-run)
 - [x] Merge risk assessment stage / rubric (alignment, blast radius, verification, rollback cost, error detection) run pre-PR so agents can self-mitigate and reviewers can triage PRs at a glance
 - [ ] Evidence package hooks (what was proven, what failed, what was deferred)

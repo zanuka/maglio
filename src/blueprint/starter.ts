@@ -169,6 +169,26 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
             required: true
           }
         ],
+        to: "owner-manual"
+      },
+      {
+        id: "owner-manual",
+        prompt: ".maglio/stages/owner-manual.md",
+        worker: "foreman",
+        humanGate: false,
+        inputs: [
+          { name: "review-report", required: true },
+          { name: "verification-proof", path: ".maglio/artifacts/verification-proof.md", required: true },
+          { name: "merge-risk-summary", path: ".maglio/artifacts/merge-risk.md", required: true }
+        ],
+        outputs: [
+          {
+            name: "owner-manual",
+            path: "docs/factory-owner-manual.md",
+            required: true,
+            description: "Human-readable owner's manual updated for this run"
+          }
+        ],
         to: "explain"
       },
       {
@@ -179,7 +199,8 @@ export function createStarterBlueprint(project: DetectedProject): FactoryBluepri
         inputs: [
           { name: "review-report", required: true },
           { name: "verification-proof", path: ".maglio/artifacts/verification-proof.md", required: true },
-          { name: "merge-risk-summary", path: ".maglio/artifacts/merge-risk.md", required: true }
+          { name: "merge-risk-summary", path: ".maglio/artifacts/merge-risk.md", required: true },
+          { name: "owner-manual", path: "docs/factory-owner-manual.md", required: true }
         ],
         outputs: [{ name: "evidence-package", required: true }],
         to: "end"
