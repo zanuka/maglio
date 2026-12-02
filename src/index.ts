@@ -174,7 +174,7 @@ export {
   emitStagePrompt,
   getStageEmitter
 } from "./stages/registry.js";
-export { emitReviewStage } from "./stages/review.js";
+export { emitReviewStage, REVIEW_CONTRACT_REQUIRED_PHRASES } from "./stages/review.js";
 export { emitSpecStage } from "./stages/spec.js";
 export { emitTestsStage } from "./stages/tests.js";
 export { emitTriageStage } from "./stages/triage.js";

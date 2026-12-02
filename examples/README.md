@@ -3,7 +3,9 @@
 Local, version-controlled factory configs you can inspect without a hosted runtime.
 
 Each example is a mini project with `.maglio/factory.yaml`, stage prompts, and starter evals.
-They highlight **triage → spec (human gate) → plan → tests → handoff → loop → verify → review → merge-risk → explain**, not a linear unsupervised loop.
+They highlight **triage → spec (human gate) → plan → tests → handoff → loop → verify → review (fresh-session, after verify) → merge-risk → explain**, not a linear unsupervised loop.
+
+`review` stays a distinct independent gate after `verify`: plan/work-order re-check, verification re-run, and written accept/reject rationale.
 
 ## Examples
 
