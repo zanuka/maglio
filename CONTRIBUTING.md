@@ -147,6 +147,11 @@ evals:                        # optional starter suites written to .maglio/evals
 Custom stage ids fall back to Maglio’s generic stage emitter.
 Prefer contributing focused stage modules under `src/stages/` when a pattern is broadly reusable; keep recipe-specific wording in the recipe’s verification skill template and evals.
 
+For the full stage contract, registry path, generic vs first-class guidance, and a worked `api-contract` example (typed inputs/outputs, routing, fail-closed stop conditions), see [docs/custom-stages.md](./docs/custom-stages.md).
+
+**Do not** add a custom stage that blends planning, execution, and independent review into one unsupervised loop.
+Maglio scaffolds contracts; it does not become the agent runtime.
+
 ## Code of Conduct
 
 Please read and follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
