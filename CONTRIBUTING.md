@@ -20,6 +20,16 @@ pnpm build
 pnpm test
 ```
 
+After `pnpm build`, run the local CLI with:
+
+```bash
+pnpm maglio --help
+pnpm maglio init
+pnpm maglio scaffold
+```
+
+(`pnpm maglio` maps to `node ./dist/bin/maglio.js`. Use `pnpm dev -- --help` to run from TypeScript without a build.)
+
 ## How to Contribute
 
 ### Issues
