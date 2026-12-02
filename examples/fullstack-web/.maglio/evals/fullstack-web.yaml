@@ -1,0 +1,34 @@
+version: 1
+name: fullstack-web-evals
+passThreshold: 1
+scenarios:
+  - id: triage-routes-ambiguous-to-spec
+    description: Ambiguous product decisions route to the spec human gate
+    assertions:
+      - type: routing
+        stage: triage
+        expectedTarget: spec
+        whenIncludes: ambiguous
+      - type: stage-contract
+        stage: spec
+        requireHumanGate: true
+  - id: verify-requires-proof-output
+    description: Verify stage emits verification-proof for review and explain
+    assertions:
+      - type: stage-contract
+        stage: verify
+        requireOutputs:
+          - verification-proof
+      - type: evidence-required
+        stage: explain
+        artifacts:
+          - verification-proof
+          - merge-risk-summary
+  - id: verify-prompt-includes-ui-proof
+    description: Full-stack verify prompt requires UI/browser proof guidance
+    assertions:
+      - type: prompt-contains
+        stage: verify
+        includes:
+          - UI / Browser / DevTools Proof
+          - Gotchas Feedback Loop

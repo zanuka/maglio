@@ -142,6 +142,9 @@ evals:                        # optional starter suites written to .maglio/evals
 6. Add or update tests proving `maglio init --recipe <id>` passes `maglio doctor`.
 7. Mention the recipe in this guide’s built-in table when contributing to Maglio core.
 
+Concrete, reviewable factory trees live under [examples/](./examples/) (`light-hitl`, `overnight`, and recipe-derived `fullstack-web`).
+Use them as references when authoring recipes or documenting progressive autonomy.
+
 ### Custom stages
 
 Custom stage ids fall back to Maglio’s generic stage emitter.

@@ -1,0 +1,33 @@
+version: 1
+name: core-factory-evals
+passThreshold: 1
+scenarios:
+  - id: triage-routes-ambiguous-to-spec
+    description: Ambiguous product decisions route to the spec human gate
+    assertions:
+      - type: routing
+        stage: triage
+        expectedTarget: spec
+        whenIncludes: ambiguous
+      - type: stage-contract
+        stage: spec
+        requireHumanGate: true
+  - id: verify-proof-required-for-explain
+    description: Explain stage requires verification proof and merge-risk summary
+    assertions:
+      - type: evidence-required
+        stage: explain
+        artifacts:
+          - verification-proof
+          - merge-risk-summary
+  - id: merge-risk-rubric-complete
+    description: Merge-risk stage prompt includes all 5 scoring axes
+    assertions:
+      - type: prompt-contains
+        stage: merge-risk
+        includes:
+          - Alignment
+          - Impact / blast radius
+          - Verification
+          - Rollback cost
+          - Error detection / observability
