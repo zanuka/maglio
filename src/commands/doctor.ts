@@ -138,17 +138,21 @@ export function runDoctor(options: DoctorOptions): DoctorResult {
     });
   }
 
-  const hasReviewStage = blueprint.stages.some((stage) => {
-    const worker = blueprint.workers[stage.worker];
-    return worker?.role === "reviewer" && worker.freshSession;
-  });
+  const reviewStage = blueprint.stages.find((stage) => stage.id === "review");
+  const reviewWorker =
+    reviewStage !== undefined ? blueprint.workers[reviewStage.worker] : undefined;
 
-  if (!hasReviewStage) {
+  if (
+    reviewStage === undefined ||
+    reviewWorker?.role !== "reviewer" ||
+    !reviewWorker.freshSession
+  ) {
     checks.push({
       id: "review-gate",
       status: "fail",
       message: "No independent review stage found.",
-      nextAction: "Add a stage assigned to a `reviewer` worker with `freshSession: true`."
+      nextAction:
+        "Add a `review` stage assigned to a `reviewer` worker with `freshSession: true` after `verify`."
     });
   } else {
     checks.push({
@@ -156,6 +160,47 @@ export function runDoctor(options: DoctorOptions): DoctorResult {
       status: "pass",
       message: "Independent fresh-session review gate is configured"
     });
+
+    const contractFailures: string[] = [];
+    const requiredInputs = ["work-order", "verification-proof"] as const;
+    for (const inputName of requiredInputs) {
+      if (!reviewStage.inputs.some((input) => input.name === inputName && input.required)) {
+        contractFailures.push(`stage 'review' missing required input '${inputName}'`);
+      }
+    }
+
+    const promptAbsPath = path.join(rootDir, reviewStage.prompt);
+    if (existsSync(promptAbsPath)) {
+      const prompt = readFileSync(promptAbsPath, "utf8").toLowerCase();
+      const requiredPhrases = [
+        "fresh session",
+        "work order",
+        "re-run",
+        "accept/reject"
+      ] as const;
+      for (const phrase of requiredPhrases) {
+        if (!prompt.includes(phrase)) {
+          contractFailures.push(`stage 'review' prompt missing required contract text '${phrase}'`);
+        }
+      }
+    }
+
+    if (contractFailures.length > 0) {
+      checks.push({
+        id: "review-contract",
+        status: "fail",
+        message: "Independent review contract is incomplete.",
+        details: contractFailures,
+        nextAction:
+          "Ensure the `review` stage uses a fresh-session reviewer, requires work-order + verification-proof inputs, and emits a prompt that mandates plan re-check, verification re-run, and accept/reject rationale."
+      });
+    } else {
+      checks.push({
+        id: "review-contract",
+        status: "pass",
+        message: "Independent review contract requires plan re-check and verification re-run"
+      });
+    }
   }
 
   const ok = checks.every((check) => check.status === "pass");

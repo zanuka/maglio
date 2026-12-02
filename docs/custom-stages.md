@@ -85,8 +85,9 @@ STRATEGY.md expects progressive autonomy with explicit gates:
 
 - Ambiguous work → `spec` (human gate) before code
 - Planning → packaged work order → execution (`loop`)
-- Verification and evidence before / beside review
-- Review by a **fresh-session** agent that did not build the work
+- Verification proof in `verify` before independent `review`
+- Review by a **fresh-session** agent that did not build the work (plan/work-order re-check, verification re-run, accept/reject rationale)
+- `review` stays distinct after `verify` and must not fold into `loop`
 
 A custom stage should have **one job** and clear stop conditions.
 If autonomy limits are unclear, fail closed and escalate.
