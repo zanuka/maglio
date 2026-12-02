@@ -1,0 +1,86 @@
+name: Feature or recipe proposal
+description: Propose a Maglio feature, stage, recipe, or scaffold improvement.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Maglio scaffolds and validates local, version-controlled agentic factories.
+        It is not an agent runtime, hosted multi-agent platform, or memory product.
+        Please read [STRATEGY.md](https://github.com/zanuka/maglio/blob/main/STRATEGY.md) and [ROADMAP.md](https://github.com/zanuka/maglio/blob/main/ROADMAP.md) before filing.
+
+  - type: dropdown
+    id: proposal-type
+    attributes:
+      label: Proposal type
+      options:
+        - CLI command / DX
+        - Factory schema / validation
+        - Stage emitter or stage contract
+        - Recipe (new or improved)
+        - Comprehension / evidence artifact
+        - Docs / examples
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What concrete local workflow problem does this solve for engineers maintaining a repo?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the change. Prefer declarative blueprint/stage/recipe surfaces over prompt-chasing or cloud defaults.
+    validations:
+      required: true
+
+  - type: textarea
+    id: strategy-align
+    attributes:
+      label: STRATEGY.md alignment
+      description: Why does this align with Maglio's accept criteria? Call out any resist risks (cloud defaults, missing stop conditions, collapsing plan/execute/review, etc.).
+    validations:
+      required: true
+
+  - type: dropdown
+    id: roadmap-phase
+    attributes:
+      label: Closest ROADMAP.md phase
+      options:
+        - Phase 0 - Foundation
+        - Phase 3 - Recipes and Contribution Surface
+        - Phase 4 - Comprehension & Evidence
+        - Phase 5 - Reliability, Integration, and DX
+        - Phase 6 - Advanced Autonomy (Later)
+        - Unsure / not listed
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety and scope checks
+      options:
+        - label: Keeps the default path local (no required cloud runtime)
+          required: true
+        - label: Does not turn Maglio into an agent runtime or memory backend
+          required: true
+        - label: Preserves or strengthens stop conditions, human gates, or independent review when autonomy is involved
+          required: false
+        - label: Treats recipes/stages as the extension surface when adding shareable patterns
+          required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Suggested acceptance criteria
+      description: How will we know this is done? Include commands, artifacts, or docs to verify locally.
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Strategy & Roadmap
+    url: https://github.com/zanuka/maglio/blob/main/STRATEGY.md
+    about: Read STRATEGY.md and ROADMAP.md before proposing changes so contributions stay local-first and comprehension-first.
+  - name: Contributing guide
+    url: https://github.com/zanuka/maglio/blob/main/CONTRIBUTING.md
+    about: Setup, PR expectations, and how to author recipes or stage modules.
