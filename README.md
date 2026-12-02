@@ -192,7 +192,10 @@ flowchart LR
 
 ## Contributing
 
-Issues, ideas, and early design feedback are welcome. Once the CLI skeleton lands, small focused PRs on stages, recipes, and docs will be the highest-leverage contributions.
+Issues, ideas, and early design feedback are welcome.
+Small focused PRs on stages, recipes, and docs are the highest-leverage contributions.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup and recipe authoring, and [docs/custom-stages.md](./docs/custom-stages.md) for custom stage extension points.
 
 ## License
 
