@@ -4,22 +4,21 @@ Thanks for your interest in contributing. Maglio is being developed in public an
 
 ## Getting Started
 
-1. Read the [README](./README.md) and [ROADMAP](./ROADMAP.md) to understand the current focus.
+1. Read the [README](./README.md), [STRATEGY.md](./STRATEGY.md), and [ROADMAP](./ROADMAP.md) to understand the current focus.
 2. Review [AGENTS.md](./AGENTS.md) — it contains the project principles that apply to both human and AI contributors.
 3. Look at open issues. Early-stage issues are the best place to start.
 
 ## Development Setup
 
-Once the TypeScript CLI scaffold lands:
-
 ```bash
 git clone <repo-url>
 cd maglio
 npm install
-npm run build   # or the equivalent once defined
+npm run typecheck
+npm run lint
+npm run build
+npm test
 ```
-
-Exact scripts will be documented as the project structure stabilizes.
 
 ## How to Contribute
 
@@ -32,7 +31,7 @@ Exact scripts will be documented as the project structure stabilizes.
 ### Pull Requests
 
 - Keep PRs focused. Small, reviewable changes are preferred over large ones.
-- Update documentation (README, ROADMAP, AGENTS.md) when behavior or public surface changes.
+- Update documentation (README, ROADMAP, AGENTS.md, STRATEGY.md) when behavior or public surface changes.
 - Prefer adding tests for core domain logic (factory schema, stage emitters, recipe loading) when practical.
 - Follow the coding standards outlined in `AGENTS.md` and the Cursor rules.
 
@@ -55,6 +54,98 @@ fix: make scaffold idempotent when AGENTS.md already exists
 docs: clarify light vs overnight profiles
 chore: update dependencies
 ```
+
+## Authoring Recipes
+
+Recipes are Maglio’s primary open-source contribution surface.
+They package shareable factory defaults, stage sets, verification skill templates, and starter evals so teams can reuse battle-tested patterns without forking Maglio.
+
+### Built-in recipes
+
+Maglio ships these recipes under `recipes/`:
+
+| Recipe id | Use when |
+|-----------|----------|
+| `fullstack-web` | TypeScript full-stack web apps with UI/API/browser verification |
+| `ts-cli-library` | TypeScript CLIs and libraries focused on typecheck, package exports, and CLI smoke checks |
+
+Apply one with:
+
+```bash
+maglio init --recipe fullstack-web
+maglio init --recipe ts-cli-library
+```
+
+Both commands write a complete `.maglio/factory.yaml`, stage prompts, a verification skill template (`.maglio/skills/verify.md`), and starter evals under `.maglio/evals/` that should pass `maglio doctor`.
+
+### Recipe layout
+
+Each recipe lives in its own directory:
+
+```
+recipes/<recipe-id>/
+  recipe.yaml
+```
+
+Project-local recipes can also live under `.maglio/recipes/<recipe-id>/recipe.yaml`.
+Project recipes override built-ins with the same `id`.
+
+### `recipe.yaml` format
+
+```yaml
+version: 1
+id: my-recipe                 # must match the directory name
+name: Human-readable name
+description: What this recipe optimizes for
+assumptions:
+  stack: typescript-web
+  teamSize: solo-to-small-team
+  autonomy: progressive
+  notes: Optional context for adopters
+defaults:                     # optional overrides merged onto the core starter blueprint
+  defaultProfile: light
+  description: Factory description written into factory.yaml
+  stopConditions:             # optional; must remain fail-closed
+    maxIterations: 5
+    maxConsecutiveFailures: 2
+    failClosed: true
+    stopOn:
+      - missing-spec
+      - failing-tests
+  # workers / profiles / entryStage / stages may also be provided
+verificationSkillTemplate: |  # optional markdown written to .maglio/skills/verify.md
+  # Verification Skill
+  ...
+evals:                        # optional starter suites written to .maglio/evals/
+  - filename: my-recipe.yaml
+    content: |
+      version: 1
+      name: my-recipe-evals
+      passThreshold: 1
+      scenarios:
+        - id: example
+          description: ...
+          assertions:
+            - type: routing
+              stage: triage
+              expectedTarget: spec
+              whenIncludes: ambiguous
+```
+
+### Contribution checklist for a new recipe
+
+1. Add `recipes/<id>/recipe.yaml` with `id` matching the directory name.
+2. Document stack, team size, and autonomy assumptions.
+3. Keep stop conditions fail-closed and include an independent fresh-session review stage (or inherit the core starter stages).
+4. Include a verification skill template tailored to the project shape.
+5. Include at least one starter eval suite that exercises triage/spec gating and evidence requirements.
+6. Add or update tests proving `maglio init --recipe <id>` passes `maglio doctor`.
+7. Mention the recipe in this guide’s built-in table when contributing to Maglio core.
+
+### Custom stages
+
+Custom stage ids fall back to Maglio’s generic stage emitter.
+Prefer contributing focused stage modules under `src/stages/` when a pattern is broadly reusable; keep recipe-specific wording in the recipe’s verification skill template and evals.
 
 ## Code of Conduct
 
