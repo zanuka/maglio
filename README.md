@@ -1,5 +1,7 @@
 # Maglio
 
+![Maglio](./images/maglio-hero.jpg)
+
 **The forge hammer for agentic software factories.**
 
 Scaffold local production lines of skills, loops, harnesses, and handoff packages so coding agents can run structured work overnight — without babysitting prompts all day.

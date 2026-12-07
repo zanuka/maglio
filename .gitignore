@@ -61,3 +61,6 @@ temp/
 package-lock.json
 yarn.lock
 # pnpm-lock.yaml is the committed source of truth
+
+# Local design / concept scratch (not for commit)
+dev-docs/
