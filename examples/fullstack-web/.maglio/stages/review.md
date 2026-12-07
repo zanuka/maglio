@@ -10,6 +10,7 @@ Independent review executed by a fresh agent that did not build the work. Keep r
 - `work-order` [required]
 - `verified-diff` [required]
 - `verification-proof` [required] (`.maglio/artifacts/verification-proof.md`)
+- `proof-demo` [optional] (`.maglio/artifacts/proof-demo.md`) - Optional local demo package when UI/CLI walkthrough proof was captured
 
 ## Outputs
 - `review-report`

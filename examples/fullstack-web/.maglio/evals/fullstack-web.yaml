@@ -32,3 +32,17 @@ scenarios:
         includes:
           - UI / Browser / DevTools Proof
           - Gotchas Feedback Loop
+  - id: proof-stage-contract
+    description: Optional proof/demo stage emits a local reviewable walkthrough artifact
+    assertions:
+      - type: stage-contract
+        stage: proof
+        requireOutputs:
+          - proof-demo
+      - type: prompt-contains
+        stage: proof
+        includes:
+          - Browser walkthrough
+          - Screenshot / log capture
+          - CLI demo recording
+          - Do not fold

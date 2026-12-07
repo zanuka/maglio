@@ -22,7 +22,7 @@ Execute repo-specific verification checks, capture concrete proof artifacts, and
 - Write the structured verification proof artifact so downstream `review` and `explain` stages can attach it to the evidence package.
 
 ## Routing
-- Next stage: `review`
+- Next stage: `proof`
 
 ## Stop Conditions
 - Max iterations: 3

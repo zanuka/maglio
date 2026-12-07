@@ -75,10 +75,12 @@ export {
   RecipeDefaultsSchema,
   RecipeEvalFileSchema,
   RecipeManifestSchema,
+  RecipeOptInStageSchema,
   type RecipeAssumptions,
   type RecipeDefaults,
   type RecipeEvalFile,
-  type RecipeManifest
+  type RecipeManifest,
+  type RecipeOptInStage
 } from "./recipes/schema.js";
 export {
   runScaffold,
@@ -102,6 +104,10 @@ export {
   OWNER_MANUAL_FILE_PATH,
   renderOwnerManualTemplate
 } from "./scaffold/owner-manual.js";
+export {
+  PROOF_DEMO_FILE_PATH,
+  renderProofDemoTemplate
+} from "./scaffold/proof-demo.js";
 export {
   emitSkillsForBlueprint,
   type EmittedSkillFile,
@@ -174,6 +180,13 @@ export {
   emitOwnerManualStage
 } from "./stages/owner-manual.js";
 export { emitPlanStage } from "./stages/plan.js";
+export {
+  PROOF_CONTRACT_REQUIRED_PHRASES,
+  PROOF_DEMO_DEFAULT_PATH,
+  createProofStageConfig,
+  emitProofStage,
+  insertProofStage
+} from "./stages/proof.js";
 export {
   CORE_STAGE_EMITTERS,
   emitAllStagePrompts,

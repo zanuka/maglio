@@ -74,10 +74,10 @@ They package shareable factory defaults, stage sets, verification skill template
 
 Maglio ships these recipes under `recipes/`:
 
-| Recipe id | Use when |
-|-----------|----------|
-| `fullstack-web` | TypeScript full-stack web apps with UI/API/browser verification |
-| `ts-cli-library` | TypeScript CLIs and libraries focused on typecheck, package exports, and CLI smoke checks |
+| Recipe id | Use when | Notes |
+|-----------|----------|-------|
+| `fullstack-web` | TypeScript full-stack web apps with UI/API/browser verification | Opts into the pluggable `proof` demo stage (`optInStages: [proof]`) between `verify` and `review` |
+| `ts-cli-library` | TypeScript CLIs and libraries focused on typecheck, package exports, and CLI smoke checks | Omits `proof`; inherits the lean starter stage line |
 
 Apply one with:
 
@@ -123,6 +123,8 @@ defaults:                     # optional overrides merged onto the core starter 
       - missing-spec
       - failing-tests
   # workers / profiles / entryStage / stages may also be provided
+optInStages:                  # optional pluggable stages inserted onto the starter line
+  - proof                     # verify → proof → review (UI-heavy recipes)
 verificationSkillTemplate: |  # optional markdown written to .maglio/skills/verify.md
   # Verification Skill
   ...
@@ -160,7 +162,10 @@ Use them as references when authoring recipes or documenting progressive autonom
 Custom stage ids fall back to Maglio’s generic stage emitter.
 Prefer contributing focused stage modules under `src/stages/` when a pattern is broadly reusable; keep recipe-specific wording in the recipe’s verification skill template and evals.
 
-For the full stage contract, registry path, generic vs first-class guidance, and a worked `api-contract` example (typed inputs/outputs, routing, fail-closed stop conditions), see [docs/custom-stages.md](./docs/custom-stages.md).
+The optional `proof` / demo stage is first-class and recipe-opt-in (`optInStages: [proof]`).
+It stays outside the builder loop and writes a local `.maglio/artifacts/proof-demo.md` walkthrough package.
+
+For the full stage contract, registry path, generic vs first-class guidance, optional proof docs, and a worked `api-contract` example (typed inputs/outputs, routing, fail-closed stop conditions), see [docs/custom-stages.md](./docs/custom-stages.md).
 
 **Do not** add a custom stage that blends planning, execution, and independent review into one unsupervised loop.
 Maglio scaffolds contracts; it does not become the agent runtime.

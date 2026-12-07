@@ -20,6 +20,8 @@ export const RecipeEvalFileSchema = z.object({
   content: z.string().min(1)
 });
 
+export const RecipeOptInStageSchema = z.enum(["proof"]);
+
 export const RecipeDefaultsSchema = z.object({
   defaultProfile: z.string().min(1).optional(),
   entryStage: z.string().min(1).optional(),
@@ -37,6 +39,7 @@ export const RecipeManifestSchema = z.object({
   assumptions: RecipeAssumptionsSchema,
   defaults: RecipeDefaultsSchema.default({}),
   stages: z.array(StageSchema).min(1).optional(),
+  optInStages: z.array(RecipeOptInStageSchema).default([]),
   verificationSkillTemplate: z.string().min(1).optional(),
   evals: z.array(RecipeEvalFileSchema).default([])
 });
@@ -44,4 +47,5 @@ export const RecipeManifestSchema = z.object({
 export type RecipeAssumptions = z.infer<typeof RecipeAssumptionsSchema>;
 export type RecipeEvalFile = z.infer<typeof RecipeEvalFileSchema>;
 export type RecipeDefaults = z.infer<typeof RecipeDefaultsSchema>;
+export type RecipeOptInStage = z.infer<typeof RecipeOptInStageSchema>;
 export type RecipeManifest = z.infer<typeof RecipeManifestSchema>;

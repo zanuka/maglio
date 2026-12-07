@@ -150,7 +150,28 @@ stages:
       - name: verification-proof
         path: .maglio/artifacts/verification-proof.md
         required: true
+    to: proof
+  - id: proof
+    prompt: .maglio/stages/proof.md
+    worker: builder
+    humanGate: false
+    inputs:
+      - name: work-order
+        required: true
+      - name: verification-proof
+        path: .maglio/artifacts/verification-proof.md
+        required: true
+    outputs:
+      - name: proof-demo
+        path: .maglio/artifacts/proof-demo.md
+        required: true
+        description: Local browser/CLI demo walkthrough for reviewers
     to: review
+    stopConditions:
+      failClosed: true
+      stopOn:
+        - missing-demo-artifact
+        - unreproducible-walkthrough
   - id: review
     prompt: .maglio/stages/review.md
     worker: reviewer
@@ -163,6 +184,10 @@ stages:
       - name: verification-proof
         path: .maglio/artifacts/verification-proof.md
         required: true
+      - name: proof-demo
+        path: .maglio/artifacts/proof-demo.md
+        required: false
+        description: Optional local demo package when UI/CLI walkthrough proof was captured
     outputs:
       - name: review-report
         required: true
