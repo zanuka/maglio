@@ -6,6 +6,7 @@ import { EVIDENCE_READINESS_REQUIRED_INPUTS } from "../scaffold/evidence-package
 import type { FactoryBlueprint } from "../schema/factory-schema.js";
 import { parseFactoryYaml } from "../schema/parse.js";
 import { PROOF_CONTRACT_REQUIRED_PHRASES } from "../stages/proof.js";
+import { runUnsafeConfigChecks } from "../validation/unsafe-config.js";
 
 export type DoctorCheckStatus = "pass" | "fail";
 
@@ -310,6 +311,8 @@ export function runDoctor(options: DoctorOptions): DoctorResult {
       });
     }
   }
+
+  checks.push(...runUnsafeConfigChecks(blueprint));
 
   const ok = checks.every((check) => check.status === "pass");
 
