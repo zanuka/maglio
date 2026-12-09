@@ -5,6 +5,7 @@ import { runEval } from "../commands/eval.js";
 import { parseGraphFormat, runGraph } from "../commands/graph.js";
 import { runInit } from "../commands/init.js";
 import { runScaffold } from "../commands/scaffold.js";
+import { formatStatusText, parseStatusFormat, runStatus } from "../commands/status.js";
 import { formatError } from "../core/errors.js";
 
 interface PackageMetadata {
@@ -106,6 +107,22 @@ export function createProgram(options?: Pick<RunCliOptions, "cwd" | "stdout" | "
       const format = parseGraphFormat(cmdOptions.format);
       const result = runGraph({ cwd: cmdOptions.cwd, format });
       writeOut(`${result.output}\n`);
+    });
+
+  program
+    .command("status")
+    .alias("inspect")
+    .description("Report blueprint, active profile, gates, stop conditions, and artifact presence (read-only)")
+    .option("-f, --format <format>", "Output format (text or json)", "text")
+    .option("-p, --profile <profile>", "Profile to report as active (defaults to the blueprint defaultProfile)")
+    .option("--cwd <dir>", "Target project directory", defaultCwd)
+    .action((cmdOptions: { format: string; profile?: string; cwd: string }) => {
+      const format = parseStatusFormat(cmdOptions.format);
+      const report = runStatus({
+        cwd: cmdOptions.cwd,
+        ...(cmdOptions.profile !== undefined ? { profile: cmdOptions.profile } : {})
+      });
+      writeOut(format === "json" ? `${JSON.stringify(report, null, 2)}\n` : `${formatStatusText(report)}\n`);
     });
 
   program

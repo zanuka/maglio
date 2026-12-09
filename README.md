@@ -61,6 +61,7 @@ maglio init          # detect project, create factory config
 maglio scaffold      # emit skills, AGENTS.md, stage files, stop conditions
 maglio doctor        # validate the assembly line
 maglio graph         # visualize the blueprint as a Mermaid or ASCII diagram
+maglio status        # inspect profile, gates, stop conditions, artifacts (--format json for CI)
 maglio eval          # score factory configs against local eval fixtures
 ```
 
@@ -120,7 +121,7 @@ flowchart TD
     end
 
     subgraph CLI["2. Maglio CLI (Local, Idempotent, --dry-run)"]
-        SC["maglio init / scaffold / doctor / graph / eval"]
+        SC["maglio init / scaffold / doctor / graph / status / eval"]
     end
 
     subgraph Artifacts["3. Generated Repo Artifacts"]
@@ -158,9 +159,9 @@ flowchart TD
 ## Status
 
 Maglio is early and public.
-Phases 0–3 of the [roadmap](./ROADMAP.md) are complete: CLI skeleton, declarative `factory.yaml`, `init` / `scaffold` / `doctor` / `graph` / `eval`, core stage emitters, recipes, and example configs.
+Phases 0–3 of the [roadmap](./ROADMAP.md) are complete: CLI skeleton, declarative `factory.yaml`, `init` / `scaffold` / `doctor` / `graph` / `status` / `eval`, core stage emitters, recipes, and example configs.
 Phase 4 comprehension work is largely landed (owner’s manual, strengthened review contract, merge-risk rubric, evidence package hooks).
-Still open: pluggable proof/demo stages, comprehension-debt metrics, and Phase 5 DX (schema migration helpers, `status` / `inspect`, deeper Orto / MCP seams).
+Still open: pluggable proof/demo stages, comprehension-debt metrics, and Phase 5 DX (schema migration helpers, deeper Orto / MCP seams).
 
 See [STRATEGY.md](./STRATEGY.md) for the project vision and [open issues](https://github.com/zanuka/maglio/issues) for the live backlog.
 

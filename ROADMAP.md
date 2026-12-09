@@ -62,7 +62,7 @@ High-level phased plan. This is a living document — priorities will shift base
 ## Phase 5 — Reliability, Integration, and DX
 
 - [ ] Stronger schema validation and migration helpers
-- [ ] Status / inspect commands for the current factory state
+- [x] Status / inspect commands for the current factory state
 - [ ] MCP-friendly emission of factory tools or stage metadata
 - [ ] Test coverage for scaffold and recipe logic
 - [ ] Expanded documentation and real-project examples
