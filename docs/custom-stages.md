@@ -29,7 +29,7 @@ Validation rules that matter for extensions:
 - Reviewer workers must set `freshSession: true`.
 - Factory and profile stop conditions should remain `failClosed: true`.
 
-Inspect a blueprint with `maglio doctor` and `maglio graph` after you change stages.
+Inspect a blueprint with `maglio doctor`, `maglio graph`, and `maglio status` after you change stages.
 
 ## How emitters register
 
