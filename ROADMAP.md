@@ -61,7 +61,7 @@ High-level phased plan. This is a living document — priorities will shift base
 
 ## Phase 5 — Reliability, Integration, and DX
 
-- [ ] Stronger schema validation and migration helpers
+- [x] Stronger schema validation and migration helpers (`maglio migrate` with `--dry-run`, extra doctor safety checks)
 - [x] Status / inspect commands for the current factory state
 - [ ] MCP-friendly emission of factory tools or stage metadata
 - [ ] Test coverage for scaffold and recipe logic

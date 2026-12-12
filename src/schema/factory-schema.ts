@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CURRENT_SCHEMA_VERSION } from "./version.js";
 
 export const TERMINAL_STAGE_ID = "end" as const;
 
@@ -62,7 +63,7 @@ export const StageSchema = z.object({
 
 export const FactoryBlueprintSchema = z
   .object({
-    version: z.literal(1),
+    version: z.literal(CURRENT_SCHEMA_VERSION),
     name: z.string().min(1, "Factory name must be a non-empty string"),
     description: z.string().min(1).optional(),
     defaultProfile: z.string().min(1, "defaultProfile must reference a defined profile"),

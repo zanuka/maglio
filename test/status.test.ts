@@ -1,5 +1,5 @@
 import type { StatusReport } from "../src/commands/status.js";
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -106,5 +106,17 @@ describe("maglio status", () => {
     runInit({ cwd: dir });
     expect((await cli(dir, ["status", "--format", "xml"])).stderr).toContain("--format json");
     expect((await cli(dir, ["status", "--profile", "nope"])).stderr).toContain("PROFILE_UNKNOWN");
+  });
+
+  it("points an outdated blueprint at `maglio migrate`", async () => {
+    const dir = createTempProject();
+    runInit({ cwd: dir });
+    const file = path.join(dir, ".maglio", "factory.yaml");
+    writeFileSync(file, readFileSync(file, "utf8").replace("version: 1", "version: 0"), "utf8");
+
+    const { code, stderr } = await cli(dir, ["status"]);
+    expect(code).toBe(1);
+    expect(stderr).toContain("BLUEPRINT_OUTDATED");
+    expect(stderr).toContain("maglio migrate --dry-run");
   });
 });

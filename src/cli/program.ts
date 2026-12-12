@@ -4,6 +4,7 @@ import { formatDoctorResult, runDoctor } from "../commands/doctor.js";
 import { runEval } from "../commands/eval.js";
 import { parseGraphFormat, runGraph } from "../commands/graph.js";
 import { runInit } from "../commands/init.js";
+import { runMigrate } from "../commands/migrate.js";
 import { runScaffold } from "../commands/scaffold.js";
 import { formatStatusText, parseStatusFormat, runStatus } from "../commands/status.js";
 import { formatError } from "../core/errors.js";
@@ -88,7 +89,7 @@ export function createProgram(options?: Pick<RunCliOptions, "cwd" | "stdout" | "
 
   program
     .command("doctor")
-    .description("Validate .maglio/factory.yaml, stage prompts, stop conditions, and review gates")
+    .description("Validate .maglio/factory.yaml, stage prompts, stop conditions, review gates, routing, and autonomy safety")
     .option("--cwd <dir>", "Target project directory", defaultCwd)
     .action((cmdOptions: { cwd: string }) => {
       const result = runDoctor({ cwd: cmdOptions.cwd });
@@ -96,6 +97,19 @@ export function createProgram(options?: Pick<RunCliOptions, "cwd" | "stdout" | "
       if (!result.ok) {
         throw new CommanderError(1, "maglio.doctor.failed", "Factory doctor found issues.");
       }
+    });
+
+  program
+    .command("migrate")
+    .description("Upgrade .maglio/factory.yaml to the current schema version (local, explicit; backs up the old file)")
+    .option("--dry-run", "Preview the planned upgrade without writing files")
+    .option("--force", "Overwrite an existing migration backup (.maglio/factory.v<N>.yaml.bak)", false)
+    .option("--cwd <dir>", "Target project directory", defaultCwd)
+    .action((cmdOptions: { dryRun?: boolean; force?: boolean; cwd: string }) => {
+      const globalOpts = program.opts<CliGlobalOptions>();
+      const dryRun = Boolean(cmdOptions.dryRun ?? globalOpts.dryRun);
+      const result = runMigrate({ cwd: cmdOptions.cwd, dryRun, force: Boolean(cmdOptions.force) });
+      writeOut(`${result.formattedOutput}\n`);
     });
 
   program

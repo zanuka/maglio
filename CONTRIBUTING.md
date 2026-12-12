@@ -170,6 +170,12 @@ For the full stage contract, registry path, generic vs first-class guidance, opt
 **Do not** add a custom stage that blends planning, execution, and independent review into one unsupervised loop.
 Maglio scaffolds contracts; it does not become the agent runtime.
 
+### Schema changes and migrations
+
+Breaking changes to `src/schema/factory-schema.ts` need a version bump and a migration step in `src/migrations/registry.ts`, with tests, so existing blueprints can run `maglio migrate --dry-run` then `maglio migrate`.
+Migrations must be local, explicit, idempotent, and must never loosen safety rails.
+See [docs/schema-migrations.md](./docs/schema-migrations.md) for the step-by-step guide and the list of doctor safety checks.
+
 ## Code of Conduct
 
 Please read and follow our [Code of Conduct](./CODE_OF_CONDUCT.md).

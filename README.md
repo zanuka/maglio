@@ -62,6 +62,7 @@ maglio scaffold      # emit skills, AGENTS.md, stage files, stop conditions
 maglio doctor        # validate the assembly line
 maglio graph         # visualize the blueprint as a Mermaid or ASCII diagram
 maglio status        # inspect profile, gates, stop conditions, artifacts (--format json for CI)
+maglio migrate       # upgrade an older factory.yaml schema (--dry-run to preview)
 maglio eval          # score factory configs against local eval fixtures
 ```
 
@@ -121,7 +122,7 @@ flowchart TD
     end
 
     subgraph CLI["2. Maglio CLI (Local, Idempotent, --dry-run)"]
-        SC["maglio init / scaffold / doctor / graph / status / eval"]
+        SC["maglio init / scaffold / doctor / graph / status / migrate / eval"]
     end
 
     subgraph Artifacts["3. Generated Repo Artifacts"]
@@ -159,9 +160,9 @@ flowchart TD
 ## Status
 
 Maglio is early and public.
-Phases 0–3 of the [roadmap](./ROADMAP.md) are complete: CLI skeleton, declarative `factory.yaml`, `init` / `scaffold` / `doctor` / `graph` / `status` / `eval`, core stage emitters, recipes, and example configs.
+Phases 0–3 of the [roadmap](./ROADMAP.md) are complete: CLI skeleton, declarative `factory.yaml`, `init` / `scaffold` / `doctor` / `graph` / `status` / `migrate` / `eval`, core stage emitters, recipes, and example configs.
 Phase 4 comprehension work is largely landed (owner’s manual, strengthened review contract, merge-risk rubric, evidence package hooks).
-Still open: pluggable proof/demo stages, comprehension-debt metrics, and Phase 5 DX (schema migration helpers, deeper Orto / MCP seams).
+Still open: pluggable proof/demo stages, comprehension-debt metrics, and Phase 5 DX (MCP-friendly emission, deeper Orto seams). Schema migration helpers and stricter doctor safety checks have landed (see [docs/schema-migrations.md](./docs/schema-migrations.md)).
 
 See [STRATEGY.md](./STRATEGY.md) for the project vision and [open issues](https://github.com/zanuka/maglio/issues) for the live backlog.
 
@@ -225,7 +226,7 @@ flowchart LR
 Issues, ideas, and early design feedback are welcome.
 Small focused PRs on stages, recipes, and docs are the highest-leverage contributions.
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup and recipe authoring, [docs/custom-stages.md](./docs/custom-stages.md) for custom stage extension points, and [examples/](./examples/) for concrete factory configs you can run through `maglio doctor`, `maglio graph`, and `maglio eval`.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup and recipe authoring, [docs/custom-stages.md](./docs/custom-stages.md) for custom stage extension points, [docs/schema-migrations.md](./docs/schema-migrations.md) for schema upgrades and doctor safety checks, and [examples/](./examples/) for concrete factory configs you can run through `maglio doctor`, `maglio graph`, and `maglio eval`.
 
 ## Author
 
